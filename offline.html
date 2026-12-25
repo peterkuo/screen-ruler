@@ -1,0 +1,4997 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#ecece6">
+  <meta name="description" content="Precision on-screen ruler and real-size gauge for cm/mm, 1/16 inch fractions, ring sizes, M2–M10 screws and thread pitch, common batteries, and watch diameters. Calibrate with a standard card. Offline, zero uploads.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Screen Ruler">
+  <meta property="og:description" content="Calibrate once with a standard card (85.6 × 53.98 mm), then compare rulers, ring sizes, M2–M10 screws, batteries, and watch diameters right on screen. Offline, pure SVG, zero uploads.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Screen Ruler">
+  <title>Screen Ruler</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #ecece6;
+  --surface: #f7f6f2;
+  --steel-a: #e8eae5;
+  --steel-b: #dadcd7;
+  --steel-c: #cfd2cc;
+  --ink: #1e2421;
+  --ink-soft: #4c5550;
+  --accent: #b44c2e;
+  --accent-dark: #923a20;
+  --ok: #2c6248;
+  --line: #c7cbc3;
+  --line-soft: #d9dcd4;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px; }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  :root { --top-gap: 18px; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(12px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(12px, env(safe-area-inset-left, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+  overflow-x: hidden;
+}
+
+main {
+  width: min(100%, 60rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.title-group strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.meta-text {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  user-select: text;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-text small {
+  font-size: inherit;
+  font-family: var(--mono);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.meta-beta {
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.meta-author {
+  color: var(--ink-soft);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+button,
+select,
+#offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+button:hover,
+select:hover {
+  border-color: var(--ink-soft);
+}
+
+button:active {
+  transform: translateY(1px);
+  filter: brightness(0.95);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  padding-inline: 8px 6px;
+}
+
+.ui-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.icon-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+}
+
+.calib-dot {
+  position: absolute;
+  top: 7px;
+  inset-inline-end: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--accent);
+  border: 1.5px solid var(--surface);
+}
+
+.calib-dot.is-calibrated {
+  background: var(--ok);
+}
+
+#help {
+  font-weight: 700;
+  font-family: var(--mono);
+  font-size: 1rem;
+  padding: 0;
+}
+
+/* Banners */
+.error-banner,
+.calib-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  font-size: 0.88rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.error-banner {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+}
+
+.error-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.calib-banner {
+  border-inline-start: 4px solid var(--accent);
+}
+
+.primary-chip {
+  min-height: 44px;
+  padding: 6px 14px;
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.primary-chip:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+/* Mode Navigation */
+.mode-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (min-width: 680px) {
+  .mode-bar {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 54px;
+  padding: 6px 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+}
+
+.mode-btn span {
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.mode-btn.is-active {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+/* Panels */
+.tool-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.screw-subbar {
+  align-items: center;
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.seg-btn {
+  border: 0;
+  border-radius: 0;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  background: transparent;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.seg-btn + .seg-btn {
+  border-inline-start: 1px solid var(--line);
+}
+
+.seg-btn.is-active {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.chip-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chip-btn {
+  min-height: 44px;
+  padding: 6px 11px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.chip-btn.is-active {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+/* Readouts */
+.readout-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-height: 82px;
+}
+
+.readout-primary {
+  font-family: var(--mono);
+  font-size: clamp(1.9rem, 7vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.readout-subs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.readout-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.calib-status {
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.calib-status.is-ok {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.dot-sep {
+  opacity: 0.55;
+}
+
+.frozen-pill {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.readout-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (min-width: 680px) {
+  .readout-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .screw-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .battery-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .watch-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.kv-cell {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.kv-wide {
+  grid-column: span 2;
+}
+
+@media (min-width: 680px) {
+  .battery-grid .kv-wide {
+    grid-column: span 1;
+  }
+}
+
+.kv-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+.kv-val {
+  font-family: var(--mono);
+  font-size: 0.94rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* Brushed Stainless Steel Comparator Stage */
+.steel-stage {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid #aeb3aa;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -2px 0 rgba(30, 36, 33, 0.14),
+    0 2px 6px rgba(30, 36, 33, 0.06);
+  background-color: var(--steel-b);
+  background-image:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.16) 0px,
+      rgba(255, 255, 255, 0.16) 1px,
+      rgba(24, 30, 27, 0.024) 1px,
+      rgba(24, 30, 27, 0.024) 2px
+    ),
+    linear-gradient(180deg, var(--steel-a) 0%, var(--steel-b) 42%, #e2e4df 62%, var(--steel-c) 100%);
+  padding: 0;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.steel-stage.is-frozen {
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 6px rgba(30, 36, 33, 0.08);
+}
+
+.ruler-svg,
+.gauge-svg,
+.screw-svg,
+.battery-svg,
+.calib-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ruler-svg {
+  min-height: 210px;
+  touch-action: none;
+  user-select: none;
+  cursor: ew-resize;
+}
+
+.ruler-stage.is-frozen .ruler-svg,
+.gauge-stage.is-frozen .gauge-svg {
+  cursor: default;
+}
+
+.gauge-svg {
+  min-height: 260px;
+  touch-action: none;
+  user-select: none;
+  cursor: ew-resize;
+}
+
+.screw-svg {
+  min-height: 290px;
+  user-select: none;
+}
+
+.battery-svg {
+  min-height: 280px;
+  user-select: none;
+}
+
+.calib-svg {
+  min-height: 270px;
+  touch-action: none;
+  user-select: none;
+  cursor: nwse-resize;
+}
+
+.stage-hint {
+  margin: 0;
+  padding: 7px 12px 9px;
+  font-size: 0.78rem;
+  color: #363f3a;
+  background: rgba(247, 246, 242, 0.62);
+  border-top: 1px solid rgba(30, 36, 33, 0.12);
+  text-align: center;
+}
+
+/* Slider */
+.slider-row {
+  padding: 2px 2px;
+}
+
+.precision-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+
+.precision-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.precision-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -11px;
+  width: 28px;
+  height: 28px;
+  border-radius: 99px;
+  background: var(--ink);
+  border: 3px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.precision-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.precision-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 99px;
+  background: var(--ink);
+  border: 3px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* Bottom One-Handed Thumb Control Deck */
+.control-deck {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.nudge-btn {
+  flex: 1 1 0;
+  max-width: 120px;
+  min-height: 52px;
+  font-size: 1.5rem;
+  font-family: var(--mono);
+  font-weight: 600;
+  line-height: 1;
+  background: var(--surface);
+}
+
+.freeze-btn {
+  flex: 1.3 1 0;
+  max-width: 180px;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 700;
+  font-size: 0.94rem;
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.freeze-btn.is-frozen {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.primary-action {
+  flex: 1.5 1 0;
+  max-width: 210px;
+  min-height: 52px;
+  font-weight: 700;
+  font-size: 0.94rem;
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.primary-action:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+.deck-icon-btn {
+  min-width: 48px;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-soft);
+}
+
+.deck-icon-btn.is-on {
+  color: var(--ink);
+  border-color: var(--ink-soft);
+}
+
+.deck-text-btn {
+  min-width: 48px;
+  min-height: 52px;
+  padding-inline: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-family: var(--mono);
+  color: var(--ink-soft);
+}
+
+.calib-deck {
+  flex-wrap: wrap;
+}
+
+/* Toast (non-shifting fixed overlay) */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(22px, calc(env(safe-area-inset-bottom, 0px) + 18px));
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--surface);
+  padding: 9px 16px;
+  border-radius: 99px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  z-index: 50;
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Help Dialog */
+dialog {
+  color: var(--ink);
+  width: min(94vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 18px 20px 20px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+}
+
+dialog::backdrop {
+  background: rgba(26, 32, 29, 0.42);
+}
+
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+dialog h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+dialog h3 {
+  margin: 14px 0 6px;
+  font-size: 0.95rem;
+}
+
+#close {
+  font-size: 1.35rem;
+  line-height: 1;
+  padding: 0;
+}
+
+.share-top {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.share-btn {
+  width: 100%;
+  font-weight: 600;
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+.share-fallback input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+.prefs-box {
+  border-block: 1px solid var(--line);
+  padding-block: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.prefs-box h3 {
+  margin-top: 0;
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 0.92rem;
+}
+
+.pref-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
+.pref-row select {
+  min-height: 44px;
+  font-size: 0.9rem;
+}
+
+.pref-reset-row {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.confirm-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+}
+
+.danger-chip {
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.guide-copy p {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+#offline {
+  display: block;
+  margin-top: 14px;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 600;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.9rem;
+}
+
+#versions {
+  margin-block: 14px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--accent-dark);
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--ink-soft); }
+#pastVersions a,
+#allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+  font-size: 0.88rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+footer p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+footer a {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+}
+
+.more-apps-link {
+  font-weight: 600;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="app-header">
+      <div class="title-group">
+        <strong id="appTitle">Screen Ruler</strong>
+        <span class="meta-text" dir="ltr"><small id="version">v001</small><span class="meta-beta"> · Beta</span><span class="meta-author"> by TaiOne</span></span>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="openCalib" class="icon-pill" type="button" aria-label="Calibrate">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="1.6"/><line x1="7" y1="14.5" x2="11" y2="14.5" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span class="calib-dot" id="calibDot" aria-hidden="true"></span>
+        </button>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span data-text="errorNotice">Unexpected display error occurred.</span>
+      <div class="error-actions">
+        <button id="errorReload" type="button" data-text="reloadApp">Reload</button>
+        <button id="errorReset" type="button" data-text="resetSettings">Reset settings</button>
+      </div>
+    </div>
+
+    <div id="calibBanner" class="calib-banner" role="status">
+      <span data-text="calibNotice">Uncalibrated (default 96 DPI). Match a standard card for exact size.</span>
+      <button id="bannerCalib" class="primary-chip" type="button" data-text="calibCta">Calibrate card</button>
+    </div>
+
+    <nav class="mode-bar" aria-label="Tools" data-aria-text="modeNavLabel">
+      <button id="modeRuler" class="mode-btn is-active" type="button" data-mode="ruler" aria-pressed="true">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.5 7v4M10 7v2.8M13.5 7v4M17 7v2.8" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span data-text="modeRuler">Ruler</span>
+      </button>
+      <button id="modeRing" class="mode-btn" type="button" data-mode="ring" aria-pressed="false">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.2" r="6.8" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="13.2" r="3.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 1.8"/><path d="M9.5 6.4L12 3.8l2.5 2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span data-text="modeRing">Ring</span>
+      </button>
+      <button id="modeScrew" class="mode-btn" type="button" data-mode="screw" aria-pressed="false">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 8v11.5a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V8M9 11.5l6-1.4M9 14.8l6-1.4M9 18l6-1.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span data-text="modeScrew">Screw</span>
+      </button>
+      <button id="modeBattery" class="mode-btn" type="button" data-mode="battery" aria-pressed="false">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="15" height="9" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="18.5" y="10" width="2.2" height="4" rx="0.6" fill="currentColor"/><path d="M8.5 12h4M10.5 10v4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span data-text="modeBattery">Battery</span>
+      </button>
+      <button id="modeWatch" class="mode-btn" type="button" data-mode="watch" aria-pressed="false">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 6.5V3.5h5.6v3M9.2 17.5v3h5.6v-3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 9v3.2l2.1 1.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span data-text="modeWatch">Watch</span>
+      </button>
+      <button id="modeCalib" class="mode-btn" type="button" data-mode="calib" aria-pressed="false">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 14.5l9-5M7.5 9.5h2M14.5 14.5h2" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span data-text="modeCalib">Calibrate</span>
+      </button>
+    </nav>
+
+    <section id="panelRuler" class="tool-panel" aria-labelledby="modeRuler">
+      <div class="subbar">
+        <div class="segmented" role="group" aria-label="Units" data-aria-text="unitGroupLabel">
+          <button id="unitMetric" class="seg-btn is-active" type="button" aria-pressed="true" dir="ltr">cm / mm</button>
+          <button id="unitImperial" class="seg-btn" type="button" aria-pressed="false" dir="ltr">in (1/16")</button>
+        </div>
+        <button id="edgeOffsetBtn" class="chip-btn" type="button" aria-pressed="false" data-text="edgeInsetBtn">Inset zero</button>
+      </div>
+
+      <div class="readout-card" dir="ltr">
+        <output id="rulerPrimary" class="readout-primary">25.0 mm</output>
+        <div class="readout-subs">
+          <span id="rulerSecondary">2.50 cm</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span id="rulerTertiary">1" (0.984 in)</span>
+        </div>
+        <span id="rulerFrozenTag" class="frozen-pill" data-text="frozenState" hidden>Locked</span>
+      </div>
+
+      <div id="rulerStage" class="steel-stage ruler-stage" dir="ltr">
+        <svg id="rulerSvg" class="ruler-svg" role="img" aria-label="Precision ruler"></svg>
+        <p class="stage-hint" data-text="rulerHint">Drag anywhere on the blade to move the hairline cursor. Align object flush with the 0 line.</p>
+      </div>
+
+      <div class="control-deck" dir="ltr">
+        <button id="soundToggle" class="deck-icon-btn is-on" type="button" aria-pressed="true" aria-label="Ratchet sound">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5v5h3.5L13 18V6L8.5 9.5H5z" fill="none" stroke="currentColor" stroke-width="1.7"/><path id="soundWave" d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <button id="rulerMinus" class="nudge-btn" type="button" aria-label="Decrease">−</button>
+        <button id="rulerFreeze" class="freeze-btn" type="button" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="10.5" width="12" height="9" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+          <span id="rulerFreezeLabel" data-text="freeze">Freeze</span>
+        </button>
+        <button id="rulerPlus" class="nudge-btn" type="button" aria-label="Increase">+</button>
+        <button id="rulerZero" class="deck-text-btn" type="button" data-text="zeroBtn">0</button>
+      </div>
+    </section>
+
+    <section id="panelRing" class="tool-panel" aria-labelledby="modeRing" hidden>
+      <div class="readout-grid" dir="ltr">
+        <div class="kv-cell"><span class="kv-label" data-text="lblInnerDia">ID</span><output id="ringDia" class="kv-val">16.55 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblCircum">Circ.</span><output id="ringCirc" class="kv-val">52.0 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblTWJP">TW / JP</span><output id="ringTW" class="kv-val">#11</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblUS">US / CA</span><output id="ringUS" class="kv-val">6.0</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblEU">EU / ISO</span><output id="ringEU" class="kv-val">52</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblUK">UK / AU</span><output id="ringUK" class="kv-val">L 1/2</output></div>
+      </div>
+
+      <div id="ringStage" class="steel-stage gauge-stage" dir="ltr">
+        <svg id="ringSvg" class="gauge-svg" role="img" aria-label="Ring size gauge"></svg>
+        <p class="stage-hint" data-text="ringHint">Place ring flat and match the hairline circle to its inner edge.</p>
+      </div>
+
+      <div class="slider-row" dir="ltr">
+        <label class="sr-only" for="ringSlider" data-text="ringSliderLabel">Ring diameter</label>
+        <input id="ringSlider" class="precision-slider" type="range" min="12.5" max="23.5" step="0.05" value="16.55">
+      </div>
+
+      <div class="control-deck" dir="ltr">
+        <button id="ringMinus" class="nudge-btn" type="button" aria-label="Smaller ring size">−</button>
+        <button id="ringFreeze" class="freeze-btn" type="button" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="10.5" width="12" height="9" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+          <span id="ringFreezeLabel" data-text="freeze">Freeze</span>
+        </button>
+        <button id="ringPlus" class="nudge-btn" type="button" aria-label="Larger ring size">+</button>
+      </div>
+    </section>
+
+    <section id="panelScrew" class="tool-panel" aria-labelledby="modeScrew" hidden>
+      <div class="subbar screw-subbar">
+        <div id="screwChips" class="chip-strip" dir="ltr"></div>
+        <div class="segmented" role="group" aria-label="Thread pitch" data-aria-text="pitchGroupLabel">
+          <button id="pitchCoarse" class="seg-btn is-active" type="button" aria-pressed="true" data-text="pitchCoarse">Coarse</button>
+          <button id="pitchFine" class="seg-btn" type="button" aria-pressed="false" data-text="pitchFine">Fine</button>
+        </div>
+      </div>
+
+      <div class="readout-grid screw-grid" dir="ltr">
+        <div class="kv-cell"><span class="kv-label" data-text="lblMetric">Size</span><output id="screwTitle" class="kv-val">M4</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblOuterDia">Major Ø</span><output id="screwDia" class="kv-val">4.0 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblPitch">Pitch P</span><output id="screwPitch" class="kv-val">0.70 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblSpan10">10P span</span><output id="screwSpan10" class="kv-val">7.0 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblHex">Wrench s</span><output id="screwHex" class="kv-val">7 mm</output></div>
+      </div>
+
+      <div class="steel-stage screw-stage" dir="ltr">
+        <svg id="screwSvg" class="screw-svg" role="img" aria-label="Metric screw diameter and thread pitch comparator"></svg>
+        <p class="stage-hint" data-text="screwHint">Check shank diameter in the slots above, then lay threads along the 60° sawtooth comb below.</p>
+      </div>
+    </section>
+
+    <section id="panelBattery" class="tool-panel" aria-labelledby="modeBattery" hidden>
+      <div class="subbar">
+        <div id="batteryChips" class="chip-strip" dir="ltr"></div>
+        <button id="batteryOrient" class="chip-btn" type="button" aria-pressed="false" data-text="rotateBtn">Rotate</button>
+      </div>
+
+      <div class="readout-grid battery-grid" dir="ltr">
+        <div class="kv-cell"><span class="kv-label" data-text="lblCell">Type</span><output id="batName" class="kv-val">AA (LR6)</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblDims">Size</span><output id="batDims" class="kv-val">Ø14.5 × 50.5 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblVolt">Nominal</span><output id="batVolt" class="kv-val">1.5 V</output></div>
+        <div class="kv-cell kv-wide"><span class="kv-label" data-text="lblNotes">Notes</span><output id="batNotes" class="kv-val">Standard cylindrical cell</output></div>
+      </div>
+
+      <div class="steel-stage battery-stage" dir="ltr">
+        <svg id="batterySvg" class="battery-svg" role="img" aria-label="Battery real-size outline"></svg>
+        <p class="stage-hint" data-text="batteryHint">Lay the battery directly inside the dashed outline. Coin cells also show side-edge thickness below.</p>
+      </div>
+    </section>
+
+    <section id="panelWatch" class="tool-panel" aria-labelledby="modeWatch" hidden>
+      <div id="watchChips" class="chip-strip" dir="ltr"></div>
+
+      <div class="readout-grid watch-grid" dir="ltr">
+        <div class="kv-cell"><span class="kv-label" data-text="lblCaseDia">Case Ø</span><output id="watchDia" class="kv-val">40.0 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblLug">Est. lug-to-lug</span><output id="watchLug" class="kv-val">47.2 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblStrap">Strap guide</span><output id="watchStrap" class="kv-val">20 mm</output></div>
+      </div>
+
+      <div id="watchStage" class="steel-stage gauge-stage" dir="ltr">
+        <svg id="watchSvg" class="gauge-svg" role="img" aria-label="Watch case diameter comparator"></svg>
+        <p class="stage-hint" data-text="watchHint">Compare watch case diameter excluding the crown. Lower ticks check lug/strap width (16–24 mm).</p>
+      </div>
+
+      <div class="slider-row" dir="ltr">
+        <label class="sr-only" for="watchSlider" data-text="watchSliderLabel">Watch diameter</label>
+        <input id="watchSlider" class="precision-slider" type="range" min="24" max="50" step="0.5" value="40">
+      </div>
+
+      <div class="control-deck" dir="ltr">
+        <button id="watchMinus" class="nudge-btn" type="button" aria-label="Smaller watch diameter">−</button>
+        <button id="watchFreeze" class="freeze-btn" type="button" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="10.5" width="12" height="9" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+          <span id="watchFreezeLabel" data-text="freeze">Freeze</span>
+        </button>
+        <button id="watchPlus" class="nudge-btn" type="button" aria-label="Larger watch diameter">+</button>
+      </div>
+    </section>
+
+    <section id="panelCalib" class="tool-panel" aria-labelledby="modeCalib" hidden>
+      <div class="subbar">
+        <div class="readout-inline" dir="ltr">
+          <strong id="calibRatio">3.78 px/mm</strong>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span id="calibPpi">96.0 PPI</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span id="calibStatus" class="calib-status">Default</span>
+        </div>
+        <button id="calibOrient" class="chip-btn" type="button" aria-pressed="false" data-text="rotateCard">Rotate card</button>
+      </div>
+
+      <div id="calibStage" class="steel-stage calib-stage" dir="ltr">
+        <svg id="calibSvg" class="calib-svg" role="img" aria-label="ISO ID-1 credit card calibration outline"></svg>
+        <p class="stage-hint" data-text="calibHint">Place a standard credit/transit card (85.60 × 53.98 mm) against the glass and match the corner handle. Keep browser zoom at 100%.</p>
+      </div>
+
+      <div class="slider-row" dir="ltr">
+        <label class="sr-only" for="calibSlider" data-text="calibSliderLabel">Pixels per millimeter</label>
+        <input id="calibSlider" class="precision-slider" type="range" min="1.8" max="10.0" step="0.01" value="3.78">
+      </div>
+
+      <div class="control-deck calib-deck" dir="ltr">
+        <button id="calibMinus" class="nudge-btn" type="button" aria-label="Shrink calibration card">−</button>
+        <button id="saveCalib" class="primary-action" type="button" data-text="saveCalib">Save calibration</button>
+        <button id="calibPlus" class="nudge-btn" type="button" aria-label="Expand calibration card">+</button>
+        <button id="resetCalib" class="deck-text-btn" type="button" data-text="resetDpi">96 DPI</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="share-top">
+      <button id="shareBtn" class="share-btn" type="button" data-text="shareTool">Share this tool</button>
+      <div id="shareFallbackWrap" class="share-fallback" hidden>
+        <input id="shareFallbackInput" type="text" readonly aria-label="Share URL">
+      </div>
+    </div>
+
+    <div class="prefs-box">
+      <h3 data-text="prefsTitle">Preferences</h3>
+      <label class="pref-row">
+        <span data-text="prefSoundLabel">Ratchet click sound</span>
+        <input id="prefSound" type="checkbox" checked>
+      </label>
+      <label class="pref-row">
+        <span data-text="prefUnitLabel">Default unit</span>
+        <select id="prefUnit">
+          <option value="metric">cm / mm</option>
+          <option value="imperial">in (1/16")</option>
+        </select>
+      </label>
+      <div class="pref-reset-row">
+        <button id="resetAllBtn" class="deck-text-btn" type="button" data-text="resetAllBtn">Reset calibration &amp; prefs</button>
+        <div id="resetAllConfirm" class="confirm-inline" hidden>
+          <span data-text="resetConfirmAsk">Clear saved data?</span>
+          <button id="resetAllYes" class="danger-chip" type="button" data-text="confirmYes">Clear</button>
+          <button id="resetAllNo" class="chip-btn" type="button" data-text="confirmNo">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-copy">
+      <p data-text="helpCalib"></p>
+      <p data-text="helpMeasure"></p>
+      <p data-text="helpKeys"></p>
+      <p data-text="helpPrivacy"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      <a id="moreApps" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// Generate all 18 locales cleanly from shared template keys + screen-ruler domain translations.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Screen Ruler",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "openCalib": "Screen calibration",
+    "modeNavLabel": "Measurement tools",
+    "unitGroupLabel": "Ruler units",
+    "pitchGroupLabel": "Thread pitch",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "errorNotice": "Unexpected display error occurred.",
+    "reloadApp": "Reload",
+    "resetSettings": "Reset settings",
+    "calibNotice": "Uncalibrated (default 96 DPI). Match a standard card for real-world scale.",
+    "calibCta": "Calibrate card",
+    "calibDone": "Calibrated",
+    "calibDefault": "Default 96 DPI",
+    "modeRuler": "Ruler",
+    "modeRing": "Ring",
+    "modeScrew": "Screw",
+    "modeBattery": "Battery",
+    "modeWatch": "Watch",
+    "modeCalib": "Calibrate",
+    "edgeInsetBtn": "Inset zero",
+    "edgeFlushBtn": "Flush zero",
+    "frozenState": "Locked",
+    "freeze": "Freeze",
+    "unfreeze": "Unlock",
+    "rulerHint": "Drag anywhere on the blade to move the hairline cursor. Align your object flush with the 0 line.",
+    "ringHint": "Lay your ring flat and match the hairline circle to its inner edge.",
+    "screwHint": "Check shank diameter in the slots above, then match threads along the 60° sawtooth comb below.",
+    "batteryHint": "Place the battery inside the dashed outline. Coin cells show side thickness bars below.",
+    "watchHint": "Compare watch case diameter excluding the crown. Lower ticks check lug/strap width (16–24 mm).",
+    "calibHint": "Place a standard credit/transit card (85.60 × 53.98 mm) on screen and drag the corner handle. Keep browser zoom at 100%.",
+    "zeroBtn": "0",
+    "soundOnLabel": "Ratchet sound on",
+    "soundOffLabel": "Ratchet sound off",
+    "lblInnerDia": "ID",
+    "lblCircum": "Circ.",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "Ring inner diameter",
+    "watchSliderLabel": "Watch case diameter",
+    "calibSliderLabel": "Pixels per millimeter",
+    "pitchCoarse": "Coarse",
+    "pitchFine": "Fine",
+    "lblMetric": "Size",
+    "lblOuterDia": "Major Ø",
+    "lblPitch": "Pitch P",
+    "lblSpan10": "10P span",
+    "lblHex": "Wrench s",
+    "rotateBtn": "Rotate",
+    "rotateCard": "Rotate card",
+    "lblCell": "Type",
+    "lblDims": "Size",
+    "lblVolt": "Nominal",
+    "lblNotes": "Notes",
+    "batNoteAA": "Standard cylindrical cell",
+    "batNoteAAA": "Slim cylindrical cell",
+    "batNoteCR2032": "Thick 20 mm coin cell (3.2 mm)",
+    "batNoteCR2025": "Thin 20 mm coin cell (2.5 mm)",
+    "batNoteCR1632": "Compact 16 mm key-fob coin cell",
+    "batNoteCR2450": "Large high-capacity coin cell",
+    "batNote18650": "Flat-top lithium-ion cell",
+    "batNoteC": "Medium cylindrical cell",
+    "batNote9V": "Rectangular 9 V snap-terminal battery",
+    "lblCaseDia": "Case Ø",
+    "lblLug": "Est. lug-to-lug",
+    "lblStrap": "Strap guide",
+    "saveCalib": "Save calibration",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "Calibration saved locally",
+    "calibResetToast": "Reset to default 96 DPI",
+    "shareTool": "Share this tool",
+    "shareCopied": "Link copied",
+    "shareFailed": "Select the link above to copy",
+    "prefsTitle": "Preferences",
+    "prefSoundLabel": "Ratchet click sound",
+    "prefUnitLabel": "Default unit",
+    "resetAllBtn": "Reset calibration & prefs",
+    "resetConfirmAsk": "Clear saved calibration and settings?",
+    "confirmYes": "Clear",
+    "confirmNo": "Cancel",
+    "resetAllToast": "Saved data cleared",
+    "helpCalib": "Calibrate first: Place a standard credit or transit card (**85.60 × 53.98 mm**, ISO/IEC 7810 ID-1) on the **Calibrate** tab, keep browser zoom at **100%**, match the corner handle, and tap **Save calibration**.",
+    "helpMeasure": "Measure & freeze: Drag directly on the brushed steel ruler or tap **− / +** for fine steps. Tap **Freeze** before lifting your object or ring so the reading stays locked.",
+    "helpKeys": "Keyboard shortcuts: **Arrow keys** nudge finely (**Shift + Arrows** for 10× steps), **Space / F** freezes, **U** switches mm/in, **?** opens Help, **Ctrl/⌘+S** saves offline HTML, and **Esc** closes this panel.",
+    "helpPrivacy": "Privacy & accuracy: Pure SVG with **zero camera, zero permissions, and zero uploads**. All calibration data stays on your device. Curved glass edges may slightly offset physical contact near bezels." ,
+    "moreApps": "More apps by TaiOne ↗",
+    "rulerAria": "Interactive precision ruler",
+    "ringAria": "Ring inner diameter gauge",
+    "screwAria": "Metric screw diameter and thread pitch comparator",
+    "batteryAria": "Real-size battery outline",
+    "watchAria": "Watch case diameter gauge",
+    "calibAria": "Credit card calibration outline"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "貼屏尺寸比對尺",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "openCalib": "螢幕校準",
+    "modeNavLabel": "比對工具切換",
+    "unitGroupLabel": "尺規單位",
+    "pitchGroupLabel": "螺紋牙距",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "errorNotice": "畫面發生未預期的錯誤。",
+    "reloadApp": "重新載入",
+    "resetSettings": "重設設定",
+    "calibNotice": "尚未校準螢幕（目前為預設 96 DPI），建議貼上信用卡／悠遊卡校準實寸。",
+    "calibCta": "卡片校準",
+    "calibDone": "已校準",
+    "calibDefault": "預設 96 DPI",
+    "modeRuler": "尺規",
+    "modeRing": "戒圍",
+    "modeScrew": "螺絲",
+    "modeBattery": "電池",
+    "modeWatch": "錶徑",
+    "modeCalib": "校準",
+    "edgeInsetBtn": "內縮零點",
+    "edgeFlushBtn": "貼邊零點",
+    "frozenState": "已鎖定",
+    "freeze": "凍結",
+    "unfreeze": "解鎖",
+    "rulerHint": "左右拖拉移動游標線，實物靠齊 0 刻度線比對。",
+    "ringHint": "將戒指平放螢幕上，調整圓環使紅線剛好貼齊戒指內圈。",
+    "screwHint": "上方槽口比對螺絲外徑（M2–M10），下方 60° 鋸齒槽貼合螺紋判斷牙距。",
+    "batteryHint": "將電池平放虛線框內比對；鈕扣電池下方另附側面厚度比對條。",
+    "watchHint": "圓圈為不含龍頭之錶徑實寸；下方刻度可快測錶耳／錶帶寬度（16–24 mm）。",
+    "calibHint": "請將信用卡或悠遊卡（85.60 × 53.98 mm）貼在螢幕上，拖拉右下角圓點對齊；瀏覽器縮放請保持 100%。",
+    "zeroBtn": "歸零",
+    "soundOnLabel": "棘輪微調音效已開",
+    "soundOffLabel": "棘輪微調音效已關",
+    "lblInnerDia": "內徑",
+    "lblCircum": "內圍",
+    "lblTWJP": "台 / 日圍",
+    "lblUS": "美圍 US",
+    "lblEU": "歐 / ISO",
+    "lblUK": "英 / 澳圍",
+    "ringSliderLabel": "戒指內徑",
+    "watchSliderLabel": "手錶錶徑",
+    "calibSliderLabel": "每公釐像素數",
+    "pitchCoarse": "粗牙",
+    "pitchFine": "細牙",
+    "lblMetric": "規格",
+    "lblOuterDia": "外徑 Ø",
+    "lblPitch": "牙距 P",
+    "lblSpan10": "10 牙跨距",
+    "lblHex": "六角扳手",
+    "rotateBtn": "旋轉",
+    "rotateCard": "直橫切換",
+    "lblCell": "型號",
+    "lblDims": "尺寸",
+    "lblVolt": "標稱電壓",
+    "lblNotes": "備註",
+    "batNoteAA": "標準 3 號圓柱電池",
+    "batNoteAAA": "細長 4 號圓柱電池",
+    "batNoteCR2032": "標準厚型 20 mm 鈕扣電池（3.2 mm）",
+    "batNoteCR2025": "薄型 20 mm 鈕扣電池（2.5 mm）",
+    "batNoteCR1632": "常見車鑰匙 16 mm 鈕扣電池",
+    "batNoteCR2450": "大尺寸高容量鈕扣電池",
+    "batNote18650": "平頭鋰離子圓柱電池",
+    "batNoteC": "中號 2 號圓柱電池",
+    "batNote9V": "方型 9V 電池（厚度 17.5 mm）",
+    "lblCaseDia": "錶徑 Ø",
+    "lblLug": "估算錶耳距",
+    "lblStrap": "建議錶帶寬",
+    "saveCalib": "儲存校準",
+    "resetDpi": "還原 96",
+    "calibSavedToast": "螢幕校準已存於本機",
+    "calibResetToast": "已還原預設 96 DPI",
+    "shareTool": "分享此工具",
+    "shareCopied": "已複製網址",
+    "shareFailed": "請選取上方網址手動複製",
+    "prefsTitle": "偏好設定",
+    "prefSoundLabel": "棘輪微調音效",
+    "prefUnitLabel": "預設單位",
+    "resetAllBtn": "重設校準與偏好",
+    "resetConfirmAsk": "確定清除本機校準與設定？",
+    "confirmYes": "清除",
+    "confirmNo": "取消",
+    "resetAllToast": "已清除本機儲存資料",
+    "helpCalib": "首次校準：切到 **校準** 頁籤，瀏覽器縮放保持 **100%**，將標準信用卡或悠遊卡（**85.60 × 53.98 mm**）貼齊外框，再按 **儲存校準** 即可永久保存於本機。",
+    "helpMeasure": "比對與凍結：直接拖拉髮絲紋尺面上的游標線，或按 **− / +** 單手微調；拿開實物前按 **凍結** 鎖定讀數，避免手指誤移。",
+    "helpKeys": "鍵盤快捷鍵：**方向鍵** 微調（**Shift + 方向鍵** 10 倍跨步）、**空白鍵／F** 凍結讀數、**U** 切換公英制、**?** 開說明、**Ctrl/⌘+S** 下載離線檔、**Esc** 關閉視窗。",
+    "helpPrivacy": "隱私與精準度：純 SVG 繪製，**零相機、零權限、零上傳**。校準比例僅留存在你的裝置；曲面邊框附近可能略有視差。",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "rulerAria": "互動精密尺規",
+    "ringAria": "戒圍內徑比對環",
+    "screwAria": "公制螺絲外徑與牙距比對槽",
+    "batteryAria": "常見電池實寸外框",
+    "watchAria": "手錶錶徑比對環",
+    "calibAria": "信用卡尺寸校準外框"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "贴屏尺寸比对尺",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "openCalib": "屏幕校准",
+    "modeNavLabel": "比对工具切换",
+    "unitGroupLabel": "尺规单位",
+    "pitchGroupLabel": "螺纹牙距",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "errorNotice": "画面发生未预期的错误。",
+    "reloadApp": "重新加载",
+    "resetSettings": "重置设置",
+    "calibNotice": "尚未校准屏幕（默认 96 DPI），建议贴上银行卡校准实寸。",
+    "calibCta": "卡片校准",
+    "calibDone": "已校准",
+    "calibDefault": "默认 96 DPI",
+    "modeRuler": "尺规",
+    "modeRing": "戒圈",
+    "modeScrew": "螺丝",
+    "modeBattery": "电池",
+    "modeWatch": "表径",
+    "modeCalib": "校准",
+    "edgeInsetBtn": "内缩零点",
+    "edgeFlushBtn": "贴边零点",
+    "frozenState": "已锁定",
+    "freeze": "冻结",
+    "unfreeze": "解锁",
+    "rulerHint": "在尺面拖动游标线，将实物对齐 0 刻度线即可比对。",
+    "ringHint": "将戒指平放屏幕上，调整圆环贴合戒指内圈。",
+    "screwHint": "上方槽口比对螺丝外径（M2–M10），下方 60° 锯齿槽比对牙距。",
+    "batteryHint": "将电池放入虚线框内比对；纽扣电池下方附侧面厚度条。",
+    "watchHint": "圆圈为不含表冠的表径实寸；下方刻度测表耳/表带宽度。",
+    "calibHint": "将银行卡或交通卡（85.60 × 53.98 mm）贴屏对齐右下圆点；保持缩放 100%。",
+    "zeroBtn": "归零",
+    "soundOnLabel": "棘轮音效已开",
+    "soundOffLabel": "棘轮音效已关",
+    "lblInnerDia": "内径",
+    "lblCircum": "内周长",
+    "lblTWJP": "台/日号",
+    "lblUS": "美号 US",
+    "lblEU": "欧/ISO",
+    "lblUK": "英/澳号",
+    "ringSliderLabel": "戒指内径",
+    "watchSliderLabel": "手表表径",
+    "calibSliderLabel": "每毫米像素数",
+    "pitchCoarse": "粗牙",
+    "pitchFine": "细牙",
+    "lblMetric": "规格",
+    "lblOuterDia": "外径 Ø",
+    "lblPitch": "牙距 P",
+    "lblSpan10": "10 牙跨距",
+    "lblHex": "六角扳手",
+    "rotateBtn": "旋转",
+    "rotateCard": "横竖切换",
+    "lblCell": "型号",
+    "lblDims": "尺寸",
+    "lblVolt": "标称电压",
+    "lblNotes": "备注",
+    "batNoteAA": "标准 5 号圆柱电池",
+    "batNoteAAA": "细长 7 号圆柱电池",
+    "batNoteCR2032": "厚型 20 mm 纽扣电池（3.2 mm）",
+    "batNoteCR2025": "薄型 20 mm 纽扣电池（2.5 mm）",
+    "batNoteCR1632": "16 mm 钥匙扣纽扣电池",
+    "batNoteCR2450": "大尺寸高容量纽扣电池",
+    "batNote18650": "平头锂离子圆柱电池",
+    "batNoteC": "中号 2 号圆柱电池",
+    "batNote9V": "方块 9V 电池（厚 17.5 mm）",
+    "lblCaseDia": "表径 Ø",
+    "lblLug": "估算表耳距",
+    "lblStrap": "表带建议",
+    "saveCalib": "保存校准",
+    "resetDpi": "还原 96",
+    "calibSavedToast": "屏幕校准已保存",
+    "calibResetToast": "已还原默认 96 DPI",
+    "shareTool": "分享此工具",
+    "shareCopied": "已复制链接",
+    "shareFailed": "请选取上方链接复制",
+    "prefsTitle": "偏好设置",
+    "prefSoundLabel": "棘轮微调音效",
+    "prefUnitLabel": "默认单位",
+    "resetAllBtn": "重置校准与偏好",
+    "resetConfirmAsk": "确定清除已保存数据？",
+    "confirmYes": "清除",
+    "confirmNo": "取消",
+    "resetAllToast": "已清除本地数据",
+    "helpCalib": "首次校准：打开 **校准** 页，保持缩放 **100%**，用标准卡片（**85.60 × 53.98 mm**）对齐外框后点击 **保存校准**。",
+    "helpMeasure": "比对与冻结：拖动尺面游标线或点 **− / +** 微调；移开实物前点 **冻结** 锁定读数。",
+    "helpKeys": "快捷键：**方向键** 微调（**Shift + 方向键** 10 倍），**空格/F** 冻结，**U** 切换单位，**?** 帮助，**Ctrl/⌘+S** 保存离线版。",
+    "helpPrivacy": "隐私与精度：纯 SVG 绘制，**零相机、零权限、零上传**，数据仅保存在本地。",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "rulerAria": "交互精密尺规",
+    "ringAria": "戒圈内径比对环",
+    "screwAria": "公制螺丝外径与牙距比对槽",
+    "batteryAria": "常见电池实寸外框",
+    "watchAria": "手表表径比对环",
+    "calibAria": "卡片校准外框"
+  },
+  "ja": {
+    "name": "日本語",
+    "appTitle": "画面定規",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "openCalib": "画面キャリブレーション",
+    "modeNavLabel": "ツール切り替え",
+    "unitGroupLabel": "単位",
+    "pitchGroupLabel": "ねじピッチ",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "errorNotice": "表示エラーが発生しました。",
+    "reloadApp": "再読み込み",
+    "resetSettings": "設定をリセット",
+    "calibNotice": "未校正（初期値 96 DPI）です。カードで実寸校正をおすすめします。",
+    "calibCta": "カード校正",
+    "calibDone": "校正済み",
+    "calibDefault": "初期値 96 DPI",
+    "modeRuler": "定規",
+    "modeRing": "指輪",
+    "modeScrew": "ねじ",
+    "modeBattery": "電池",
+    "modeWatch": "時計径",
+    "modeCalib": "校正",
+    "edgeInsetBtn": "内側基準",
+    "edgeFlushBtn": "端基準",
+    "frozenState": "固定中",
+    "freeze": "固定",
+    "unfreeze": "解除",
+    "rulerHint": "定規の上をドラッグして赤いカーソル線を移動し、0 線に物を合わせます。",
+    "ringHint": "指輪を画面に置き、赤い線を内側の縁に合わせてください。",
+    "screwHint": "上の溝で外径（M2–M10）、下の 60° ギザ歯でピッチを確認できます。",
+    "batteryHint": "電池を点線枠に合わせて比較します。ボタン電池は下に厚さバーも表示。",
+    "watchHint": "リューズを除いたケース径を実寸表示。下の目盛りはラグ幅用です。",
+    "calibHint": "カード（85.60 × 53.98 mm）を画面に当てて右下を合わせ、ズームは 100% にしてください。",
+    "zeroBtn": "0",
+    "soundOnLabel": "クリック音オン",
+    "soundOffLabel": "クリック音オフ",
+    "lblInnerDia": "内径",
+    "lblCircum": "内周",
+    "lblTWJP": "日本 / 台湾号",
+    "lblUS": "米国 US",
+    "lblEU": "欧州 ISO",
+    "lblUK": "英国 UK",
+    "ringSliderLabel": "指輪の内径",
+    "watchSliderLabel": "時計ケース径",
+    "calibSliderLabel": "px/mm",
+    "pitchCoarse": "並目",
+    "pitchFine": "細目",
+    "lblMetric": "サイズ",
+    "lblOuterDia": "外径 Ø",
+    "lblPitch": "ピッチ P",
+    "lblSpan10": "10山幅",
+    "lblHex": "六角幅",
+    "rotateBtn": "回転",
+    "rotateCard": "向き切替",
+    "lblCell": "型番",
+    "lblDims": "寸法",
+    "lblVolt": "公称電圧",
+    "lblNotes": "備考",
+    "batNoteAA": "単3形円筒電池",
+    "batNoteAAA": "単4形円筒電池",
+    "batNoteCR2032": "厚型 20 mm コイン電池 (3.2 mm)",
+    "batNoteCR2025": "薄型 20 mm コイン電池 (2.5 mm)",
+    "batNoteCR1632": "16 mm キー用コイン電池",
+    "batNoteCR2450": "大型コイン電池",
+    "batNote18650": "フラットトップリチウム電池",
+    "batNoteC": "単2形円筒電池",
+    "batNote9V": "角形 9V 電池 (厚さ 17.5 mm)",
+    "lblCaseDia": "ケース径 Ø",
+    "lblLug": "ラグ間目安",
+    "lblStrap": "ベルト幅目安",
+    "saveCalib": "校正を保存",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "校正を端末に保存しました",
+    "calibResetToast": "96 DPI に戻しました",
+    "shareTool": "このツールを共有",
+    "shareCopied": "リンクをコピーしました",
+    "shareFailed": "上のリンクを選択してコピーしてください",
+    "prefsTitle": "環境設定",
+    "prefSoundLabel": "ラチェット音",
+    "prefUnitLabel": "既定の単位",
+    "resetAllBtn": "校正と設定を消去",
+    "resetConfirmAsk": "保存データを消去しますか？",
+    "confirmYes": "消去",
+    "confirmNo": "キャンセル",
+    "resetAllToast": "保存データを消去しました",
+    "helpCalib": "最初に校正：**校正**タブで拡大率を**100%**にし、カード（**85.60 × 53.98 mm**）を枠に合わせて**校正を保存**を押します。",
+    "helpMeasure": "計測と固定：カーソル線をドラッグまたは **− / +** で微調整し、**固定**で数値をロックします。",
+    "helpKeys": "キーボード：**矢印キー**微調整（**Shift**で10倍）、**Space/F**固定、**U**単位切替、**Ctrl/⌘+S**オフライン保存。",
+    "helpPrivacy": "プライバシー：SVG のみで**カメラ不要・権限不要・送信ゼロ**です。",
+    "moreApps": "TaiOne のほかのアプリを見る ↗",
+    "rulerAria": "画面定規",
+    "ringAria": "指輪サイズゲージ",
+    "screwAria": "ねじ径とピッチ比較ゲージ",
+    "batteryAria": "電池実寸テンプレート",
+    "watchAria": "時計ケース径ゲージ",
+    "calibAria": "カード校正枠"
+  },
+  "ko": {
+    "name": "한국어",
+    "appTitle": "화면 자",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "openCalib": "화면 보정",
+    "modeNavLabel": "도구 선택",
+    "unitGroupLabel": "단위",
+    "pitchGroupLabel": "나사 피치",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "errorNotice": "예기치 않은 화면 오류가 발생했습니다.",
+    "reloadApp": "새로고침",
+    "resetSettings": "설정 초기화",
+    "calibNotice": "보정되지 않음(기본 96 DPI). 카드로 실제 크기를 맞춰 주세요.",
+    "calibCta": "카드 보정",
+    "calibDone": "보정됨",
+    "calibDefault": "기본 96 DPI",
+    "modeRuler": "자",
+    "modeRing": "반지",
+    "modeScrew": "나사",
+    "modeBattery": "배터리",
+    "modeWatch": "시계",
+    "modeCalib": "보정",
+    "edgeInsetBtn": "안쪽 영점",
+    "edgeFlushBtn": "끝 영점",
+    "frozenState": "잠김",
+    "freeze": "고정",
+    "unfreeze": "해제",
+    "rulerHint": "자를 드래그해 커서선을 움직이고 0 기준선에 물건을 맞추세요.",
+    "ringHint": "반지를 평평하게 놓고 붉은 원을 반지 안쪽 테두리에 맞추세요.",
+    "screwHint": "위 홈으로 외경(M2–M10)을, 아래 60° 톱니로 나사 피치를 비교하세요.",
+    "batteryHint": "배터리를 점선 틀에 놓아 확인하세요. 코인셀은 아래 두께 바를 제공합니다.",
+    "watchHint": "용두를 제외한 시계 케이스 지름입니다. 아래 눈금은 러그 너비용입니다.",
+    "calibHint": "표준 카드(85.60 × 53.98 mm)를 대고 모서리 핸들을 맞추세요. 배율 100% 유지.",
+    "zeroBtn": "0",
+    "soundOnLabel": "클릭음 켜짐",
+    "soundOffLabel": "클릭음 꺼짐",
+    "lblInnerDia": "내경",
+    "lblCircum": "둘레",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "반지 내경",
+    "watchSliderLabel": "시계 지름",
+    "calibSliderLabel": "px/mm",
+    "pitchCoarse": "보통",
+    "pitchFine": "가는",
+    "lblMetric": "규격",
+    "lblOuterDia": "외경 Ø",
+    "lblPitch": "피치 P",
+    "lblSpan10": "10산 폭",
+    "lblHex": "렌치 s",
+    "rotateBtn": "회전",
+    "rotateCard": "방향 전환",
+    "lblCell": "종류",
+    "lblDims": "크기",
+    "lblVolt": "전압",
+    "lblNotes": "비고",
+    "batNoteAA": "표준 AA 원통형 전지",
+    "batNoteAAA": "AAA 원통형 전지",
+    "batNoteCR2032": "두꺼운 20 mm 코인 전지 (3.2 mm)",
+    "batNoteCR2025": "얇은 20 mm 코인 전지 (2.5 mm)",
+    "batNoteCR1632": "16 mm 리모컨 코인 전지",
+    "batNoteCR2450": "대용량 코인 전지",
+    "batNote18650": "리튬 이온 원통 전지",
+    "batNoteC": "C형 원통 전지",
+    "batNote9V": "사각 9V 전지 (두께 17.5 mm)",
+    "lblCaseDia": "케이스 Ø",
+    "lblLug": "러그 간격",
+    "lblStrap": "스트랩 폭",
+    "saveCalib": "보정 저장",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "보정 값이 기기에 저장되었습니다",
+    "calibResetToast": "기본 96 DPI로 초기화됨",
+    "shareTool": "이 도구 공유",
+    "shareCopied": "링크 복사됨",
+    "shareFailed": "위 링크를 선택해 복사하세요",
+    "prefsTitle": "환경 설정",
+    "prefSoundLabel": "미세 조정 클릭음",
+    "prefUnitLabel": "기본 단위",
+    "resetAllBtn": "보정 및 설정 초기화",
+    "resetConfirmAsk": "저장된 데이터를 지울까요?",
+    "confirmYes": "지우기",
+    "confirmNo": "취소",
+    "resetAllToast": "저장 데이터 삭제됨",
+    "helpCalib": "먼저 보정: **보정** 탭에서 화면 배율을 **100%**로 두고 카드(**85.60 × 53.98 mm**)를 맞춘 뒤 **보정 저장**을 누르세요.",
+    "helpMeasure": "측정 및 고정: 커서를 드래그하거나 **− / +**로 조정하고 **고정** 버튼으로 숫자를 잠그세요.",
+    "helpKeys": "단축키: **화살표** 미세 이동(**Shift** 10배), **Space/F** 고정, **U** 단위 전환, **Ctrl/⌘+S** 오프라인 저장.",
+    "helpPrivacy": "개인정보 보호: 순수 SVG로 **카메라·권한·업로드 없음**.",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "rulerAria": "화면 정밀 자",
+    "ringAria": "반지 호수 게이지",
+    "screwAria": "미터 나사 직경 및 피치 게이지",
+    "batteryAria": "실제 크기 배터리 윤곽",
+    "watchAria": "시계 케이스 지름 게이지",
+    "calibAria": "카드 보정 틀"
+  },
+  "es": {
+    "name": "Español",
+    "appTitle": "Regla de pantalla",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "openCalib": "Calibración de pantalla",
+    "modeNavLabel": "Herramientas",
+    "unitGroupLabel": "Unidades",
+    "pitchGroupLabel": "Paso de rosca",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "errorNotice": "Se produjo un error inesperado.",
+    "reloadApp": "Recargar",
+    "resetSettings": "Restablecer",
+    "calibNotice": "Sin calibrar (96 DPI). Ajusta con una tarjeta estándar para escala real.",
+    "calibCta": "Calibrar",
+    "calibDone": "Calibrado",
+    "calibDefault": "96 DPI por defecto",
+    "modeRuler": "Regla",
+    "modeRing": "Anillo",
+    "modeScrew": "Tornillo",
+    "modeBattery": "Pila",
+    "modeWatch": "Reloj",
+    "modeCalib": "Calibrar",
+    "edgeInsetBtn": "Cero interior",
+    "edgeFlushBtn": "Cero al borde",
+    "frozenState": "Bloqueado",
+    "freeze": "Congelar",
+    "unfreeze": "Desbloquear",
+    "rulerHint": "Arrastra sobre la regla para mover el cursor y alinea el objeto con el 0.",
+    "ringHint": "Coloca el anillo plano y ajusta el círculo al borde interior.",
+    "screwHint": "Compara el diámetro arriba y el paso de rosca 60° abajo.",
+    "batteryHint": "Coloca la pila dentro del contorno. Las pilas botón muestran su grosor abajo.",
+    "watchHint": "Diámetro de caja sin corona. Las marcas inferiores miden la correa (16–24 mm).",
+    "calibHint": "Coloca una tarjeta estándar (85.60 × 53.98 mm) y ajusta la esquina con zoom al 100%.",
+    "zeroBtn": "0",
+    "soundOnLabel": "Sonido activado",
+    "soundOffLabel": "Sonido desactivado",
+    "lblInnerDia": "DI",
+    "lblCircum": "Circ.",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "Diámetro interior del anillo",
+    "watchSliderLabel": "Diámetro del reloj",
+    "calibSliderLabel": "Píxeles por mm",
+    "pitchCoarse": "Grueso",
+    "pitchFine": "Fino",
+    "lblMetric": "Medida",
+    "lblOuterDia": "Ø ext.",
+    "lblPitch": "Paso P",
+    "lblSpan10": "10 pasos",
+    "lblHex": "Llave s",
+    "rotateBtn": "Girar",
+    "rotateCard": "Girar tarjeta",
+    "lblCell": "Tipo",
+    "lblDims": "Tamaño",
+    "lblVolt": "Voltaje",
+    "lblNotes": "Notas",
+    "batNoteAA": "Pila cilíndrica estándar AA",
+    "batNoteAAA": "Pila delgada AAA",
+    "batNoteCR2032": "Botón 20 mm grueso (3.2 mm)",
+    "batNoteCR2025": "Botón 20 mm fino (2.5 mm)",
+    "batNoteCR1632": "Botón compacto 16 mm",
+    "batNoteCR2450": "Botón grande de alta capacidad",
+    "batNote18650": "Celda litio-ion plana",
+    "batNoteC": "Pila cilíndrica mediana C",
+    "batNote9V": "Pila rectangular 9 V",
+    "lblCaseDia": "Caja Ø",
+    "lblLug": "Asas est.",
+    "lblStrap": "Correa",
+    "saveCalib": "Guardar calibración",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "Calibración guardada localmente",
+    "calibResetToast": "Restablecido a 96 DPI",
+    "shareTool": "Compartir herramienta",
+    "shareCopied": "Enlace copiado",
+    "shareFailed": "Selecciona el enlace para copiar",
+    "prefsTitle": "Preferencias",
+    "prefSoundLabel": "Sonido de trinquete",
+    "prefUnitLabel": "Unidad predeterminada",
+    "resetAllBtn": "Restablecer calibración y ajustes",
+    "resetConfirmAsk": "¿Borrar datos guardados?",
+    "confirmYes": "Borrar",
+    "confirmNo": "Cancelar",
+    "resetAllToast": "Datos borrados",
+    "helpCalib": "Calibración: En **Calibrar**, mantén el zoom al **100%**, ajusta una tarjeta (**85.60 × 53.98 mm**) y pulsa **Guardar calibración**.",
+    "helpMeasure": "Medir y congelar: Arrastra la línea o pulsa **− / +**. Usa **Congelar** antes de retirar el objeto.",
+    "helpKeys": "Atajos: **Flechas** para ajustar (**Shift** ×10), **Espacio/F** congelar, **U** unidad, **Ctrl/⌘+S** HTML offline.",
+    "helpPrivacy": "Privacidad: SVG puro, **sin cámara, sin permisos y sin subidas**.",
+    "moreApps": "Más apps de TaiOne ↗",
+    "rulerAria": "Regla interactiva",
+    "ringAria": "Medidor de anillos",
+    "screwAria": "Comparador de tornillos y roscas",
+    "batteryAria": "Plantilla de pilas a escala real",
+    "watchAria": "Medidor de diámetro de reloj",
+    "calibAria": "Marco de calibración"
+  },
+  "pt": {
+    "name": "Português",
+    "appTitle": "Régua de tela",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "openCalib": "Calibração",
+    "modeNavLabel": "Ferramentas",
+    "unitGroupLabel": "Unidades",
+    "pitchGroupLabel": "Passo da rosca",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "errorNotice": "Erro inesperado na exibição.",
+    "reloadApp": "Recarregar",
+    "resetSettings": "Redefinir",
+    "calibNotice": "Não calibrado (96 DPI). Ajuste com um cartão padrão.",
+    "calibCta": "Calibrar",
+    "calibDone": "Calibrado",
+    "calibDefault": "96 DPI padrão",
+    "modeRuler": "Régua",
+    "modeRing": "Anel",
+    "modeScrew": "Parafuso",
+    "modeBattery": "Pilha",
+    "modeWatch": "Relógio",
+    "modeCalib": "Calibrar",
+    "edgeInsetBtn": "Zero interno",
+    "edgeFlushBtn": "Zero borda",
+    "frozenState": "Travado",
+    "freeze": "Congelar",
+    "unfreeze": "Liberar",
+    "rulerHint": "Arraste na régua para mover o cursor e alinhe o objeto ao 0.",
+    "ringHint": "Apoie o anel e alinhe o círculo à borda interna.",
+    "screwHint": "Verifique o diâmetro acima e o passo 60° abaixo.",
+    "batteryHint": "Coloque a pilha dentro do contorno. Baterias botão mostram espessura abaixo.",
+    "watchHint": "Diâmetro da caixa sem coroa. Marcas inferiores medem a pulseira.",
+    "calibHint": "Coloque um cartão (85.60 × 53.98 mm) na tela com zoom em 100%.",
+    "zeroBtn": "0",
+    "soundOnLabel": "Som ativado",
+    "soundOffLabel": "Som desativado",
+    "lblInnerDia": "DI",
+    "lblCircum": "Circ.",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "Diâmetro interno do anel",
+    "watchSliderLabel": "Diâmetro do relógio",
+    "calibSliderLabel": "px/mm",
+    "pitchCoarse": "Grosso",
+    "pitchFine": "Fino",
+    "lblMetric": "Medida",
+    "lblOuterDia": "Ø ext.",
+    "lblPitch": "Passo P",
+    "lblSpan10": "10 fios",
+    "lblHex": "Chave s",
+    "rotateBtn": "Girar",
+    "rotateCard": "Girar cartão",
+    "lblCell": "Tipo",
+    "lblDims": "Tamanho",
+    "lblVolt": "Tensão",
+    "lblNotes": "Notas",
+    "batNoteAA": "Pilha cilíndrica AA",
+    "batNoteAAA": "Pilha fina AAA",
+    "batNoteCR2032": "Moeda 20 mm (3.2 mm)",
+    "batNoteCR2025": "Moeda 20 mm fina (2.5 mm)",
+    "batNoteCR1632": "Moeda 16 mm compacta",
+    "batNoteCR2450": "Moeda grande",
+    "batNote18650": "Célula lítio-íon",
+    "batNoteC": "Pilha média C",
+    "batNote9V": "Bateria retangular 9 V",
+    "lblCaseDia": "Caixa Ø",
+    "lblLug": "Lug-to-lug",
+    "lblStrap": "Pulseira",
+    "saveCalib": "Salvar calibração",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "Calibração salva",
+    "calibResetToast": "Redefinido para 96 DPI",
+    "shareTool": "Compartilhar",
+    "shareCopied": "Link copiado",
+    "shareFailed": "Selecione o link para copiar",
+    "prefsTitle": "Preferências",
+    "prefSoundLabel": "Som de catraca",
+    "prefUnitLabel": "Unidade padrão",
+    "resetAllBtn": "Limpar calibração e ajustes",
+    "resetConfirmAsk": "Limpar dados salvos?",
+    "confirmYes": "Limpar",
+    "confirmNo": "Cancelar",
+    "resetAllToast": "Dados limpos",
+    "helpCalib": "Calibrar: Na aba **Calibrar**, mantenha o zoom em **100%**, alinhe um cartão (**85.60 × 53.98 mm**) e toque em **Salvar calibração**.",
+    "helpMeasure": "Medir: Arraste a linha ou toque em **− / +**. Use **Congelar** para travar o valor.",
+    "helpKeys": "Atalhos: **Setas** ajustam (**Shift** ×10), **Espaço/F** congela, **U** unidade, **Ctrl/⌘+S** offline.",
+    "helpPrivacy": "Privacidade: SVG puro, **sem câmera, sem permissões e sem uploads**.",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "rulerAria": "Régua interativa",
+    "ringAria": "Medidor de anel",
+    "screwAria": "Comparador de parafuso",
+    "batteryAria": "Molde de pilha",
+    "watchAria": "Diâmetro do relógio",
+    "calibAria": "Molde de cartão"
+  },
+  "fr": {
+    "name": "Français",
+    "appTitle": "Règle d’écran",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "openCalib": "Calibration",
+    "modeNavLabel": "Outils",
+    "unitGroupLabel": "Unités",
+    "pitchGroupLabel": "Pas de vis",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "errorNotice": "Erreur d’affichage inattendue.",
+    "reloadApp": "Recharger",
+    "resetSettings": "Réinitialiser",
+    "calibNotice": "Non calibré (96 DPI). Ajustez avec une carte bancaire standard.",
+    "calibCta": "Calibrer",
+    "calibDone": "Calibré",
+    "calibDefault": "96 DPI par défaut",
+    "modeRuler": "Règle",
+    "modeRing": "Bague",
+    "modeScrew": "Vis",
+    "modeBattery": "Pile",
+    "modeWatch": "Montre",
+    "modeCalib": "Calibrer",
+    "edgeInsetBtn": "Zéro décalé",
+    "edgeFlushBtn": "Zéro au bord",
+    "frozenState": "Verrouillé",
+    "freeze": "Figer",
+    "unfreeze": "Déverrouiller",
+    "rulerHint": "Faites glisser le curseur sur la règle et alignez l’objet sur le 0.",
+    "ringHint": "Posez la bague à plat et ajustez le cercle au bord intérieur.",
+    "screwHint": "Vérifiez le diamètre ci-dessus et le filetage 60° ci-dessous.",
+    "batteryHint": "Placez la pile dans le contour. L’épaisseur des piles bouton s’affiche dessous.",
+    "watchHint": "Diamètre hors couronne. Graduations inférieures pour le bracelet.",
+    "calibHint": "Posez une carte (85.60 × 53.98 mm) à l’écran, zoom à 100 %.",
+    "zeroBtn": "0",
+    "soundOnLabel": "Son activé",
+    "soundOffLabel": "Son désactivé",
+    "lblInnerDia": "DI",
+    "lblCircum": "Circ.",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "Diamètre intérieur",
+    "watchSliderLabel": "Diamètre boîtier",
+    "calibSliderLabel": "px/mm",
+    "pitchCoarse": "Gros",
+    "pitchFine": "Fin",
+    "lblMetric": "Taille",
+    "lblOuterDia": "Ø ext.",
+    "lblPitch": "Pas P",
+    "lblSpan10": "10 pas",
+    "lblHex": "Clé s",
+    "rotateBtn": "Pivoter",
+    "rotateCard": "Pivoter carte",
+    "lblCell": "Type",
+    "lblDims": "Format",
+    "lblVolt": "Tension",
+    "lblNotes": "Notes",
+    "batNoteAA": "Pile cylindrique AA",
+    "batNoteAAA": "Pile fine AAA",
+    "batNoteCR2032": "Bouton 20 mm épais (3.2 mm)",
+    "batNoteCR2025": "Bouton 20 mm fin (2.5 mm)",
+    "batNoteCR1632": "Bouton compact 16 mm",
+    "batNoteCR2450": "Grand bouton haute capacité",
+    "batNote18650": "Cellule Li-ion",
+    "batNoteC": "Pile moyenne C",
+    "batNote9V": "Pile rectangulaire 9 V",
+    "lblCaseDia": "Boîtier Ø",
+    "lblLug": "Corne à corne",
+    "lblStrap": "Bracelet",
+    "saveCalib": "Enregistrer",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "Calibration enregistrée",
+    "calibResetToast": "Réinitialisé à 96 DPI",
+    "shareTool": "Partager l’outil",
+    "shareCopied": "Lien copié",
+    "shareFailed": "Sélectionnez le lien à copier",
+    "prefsTitle": "Préférences",
+    "prefSoundLabel": "Clic mécanique",
+    "prefUnitLabel": "Unité par défaut",
+    "resetAllBtn": "Effacer calibration et réglages",
+    "resetConfirmAsk": "Effacer les données ?",
+    "confirmYes": "Effacer",
+    "confirmNo": "Annuler",
+    "resetAllToast": "Données effacées",
+    "helpCalib": "Calibration : Dans **Calibrer**, zoom **100 %**, alignez une carte (**85.60 × 53.98 mm**) puis **Enregistrer**.",
+    "helpMeasure": "Mesurer : Glissez le curseur ou utilisez **− / +**, puis **Figer**.",
+    "helpKeys": "Raccourcis : **Flèches** (**Shift** ×10), **Espace/F** figer, **U** unité, **Ctrl/⌘+S** hors ligne.",
+    "helpPrivacy": "Confidentialité : SVG pur, **sans caméra, sans permission, zéro envoi**.",
+    "moreApps": "Autres applis TaiOne ↗",
+    "rulerAria": "Règle interactive",
+    "ringAria": "Baguier",
+    "screwAria": "Jauge de vis",
+    "batteryAria": "Gabarit de pile",
+    "watchAria": "Diamètre de montre",
+    "calibAria": "Cadre de carte"
+  },
+  "de": {
+    "name": "Deutsch",
+    "appTitle": "Bildschirmlineal",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "openCalib": "Kalibrieren",
+    "modeNavLabel": "Werkzeuge",
+    "unitGroupLabel": "Einheiten",
+    "pitchGroupLabel": "Gewindesteigung",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "errorNotice": "Unerwarteter Anzeigefehler.",
+    "reloadApp": "Neu laden",
+    "resetSettings": "Zurücksetzen",
+    "calibNotice": "Nicht kalibriert (96 DPI). Mit Standardkarte für echte Größe anpassen.",
+    "calibCta": "Kalibrieren",
+    "calibDone": "Kalibriert",
+    "calibDefault": "Standard 96 DPI",
+    "modeRuler": "Lineal",
+    "modeRing": "Ring",
+    "modeScrew": "Schraube",
+    "modeBattery": "Batterie",
+    "modeWatch": "Uhr",
+    "modeCalib": "Kalibr.",
+    "edgeInsetBtn": "Null eingerückt",
+    "edgeFlushBtn": "Null am Rand",
+    "frozenState": "Gesperrt",
+    "freeze": "Fixieren",
+    "unfreeze": "Lösen",
+    "rulerHint": "Ziehe die rote Linie über das Lineal und lege das Objekt an 0 an.",
+    "ringHint": "Ring flach auflegen und den Kreis an die Innenkante anpassen.",
+    "screwHint": "Oben Durchmesser (M2–M10) prüfen, unten 60°-Gewinde vergleichen.",
+    "batteryHint": "Batterie in die Umrisslinie legen. Knopfzellen zeigen Dicke unten.",
+    "watchHint": "Gehäusedurchmesser ohne Krone. Unten Stegbreite prüfen (16–24 mm).",
+    "calibHint": "Karte (85.60 × 53.98 mm) anlegen, Griff anpassen, Zoom auf 100 %.",
+    "zeroBtn": "0",
+    "soundOnLabel": "Klickton an",
+    "soundOffLabel": "Klickton aus",
+    "lblInnerDia": "ID",
+    "lblCircum": "Umfang",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "Ring-Innendurchmesser",
+    "watchSliderLabel": "Uhrdurchmesser",
+    "calibSliderLabel": "px/mm",
+    "pitchCoarse": "Regel",
+    "pitchFine": "Fein",
+    "lblMetric": "Größe",
+    "lblOuterDia": "Außen-Ø",
+    "lblPitch": "Steigung P",
+    "lblSpan10": "10 Gänge",
+    "lblHex": "SW s",
+    "rotateBtn": "Drehen",
+    "rotateCard": "Karte drehen",
+    "lblCell": "Typ",
+    "lblDims": "Maße",
+    "lblVolt": "Spannung",
+    "lblNotes": "Info",
+    "batNoteAA": "Mignon-Zelle AA",
+    "batNoteAAA": "Micro-Zelle AAA",
+    "batNoteCR2032": "Knopfzelle 20 mm (3.2 mm)",
+    "batNoteCR2025": "Dünne Knopfzelle 20 mm (2.5 mm)",
+    "batNoteCR1632": "Kompakte 16-mm-Knopfzelle",
+    "batNoteCR2450": "Große Knopfzelle",
+    "batNote18650": "Li-Ion-Rundzelle",
+    "batNoteC": "Baby-Zelle C",
+    "batNote9V": "9V-Blockbatterie",
+    "lblCaseDia": "Gehäuse Ø",
+    "lblLug": "Lug-to-Lug",
+    "lblStrap": "Bandbreite",
+    "saveCalib": "Speichern",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "Kalibrierung lokal gespeichert",
+    "calibResetToast": "Auf 96 DPI zurückgesetzt",
+    "shareTool": "Teilen",
+    "shareCopied": "Link kopiert",
+    "shareFailed": "Link oben markieren",
+    "prefsTitle": "Einstellungen",
+    "prefSoundLabel": "Klickgeräusch",
+    "prefUnitLabel": "Standardeinheit",
+    "resetAllBtn": "Alles zurücksetzen",
+    "resetConfirmAsk": "Gespeicherte Daten löschen?",
+    "confirmYes": "Löschen",
+    "confirmNo": "Abbrechen",
+    "resetAllToast": "Daten gelöscht",
+    "helpCalib": "Kalibrieren: Im Tab **Kalibr.** Zoom auf **100 %**, Karte (**85.60 × 53.98 mm**) anlegen und **Speichern**.",
+    "helpMeasure": "Messen: Linie ziehen oder **− / +** tippen, mit **Fixieren** sperren.",
+    "helpKeys": "Tasten: **Pfeile** (**Shift** ×10), **Leertaste/F** fixieren, **U** Einheit, **Ctrl/⌘+S** Offline.",
+    "helpPrivacy": "Datenschutz: Reines SVG, **keine Kamera, keine Berechtigungen, kein Upload**.",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "rulerAria": "Bildschirmlineal",
+    "ringAria": "Ringgrößenlehre",
+    "screwAria": "Schraubenlehre",
+    "batteryAria": "Batterieschablone",
+    "watchAria": "Uhrdurchmesser-Lehre",
+    "calibAria": "Kartenrahmen"
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "Righello schermo",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "openCalib": "Calibra",
+    "modeNavLabel": "Strumenti",
+    "unitGroupLabel": "Unità",
+    "pitchGroupLabel": "Passo filetto",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "errorNotice": "Errore di visualizzazione imprevisto.",
+    "reloadApp": "Ricarica",
+    "resetSettings": "Ripristina",
+    "calibNotice": "Non calibrato (96 DPI). Usa una carta standard.",
+    "calibCta": "Calibra",
+    "calibDone": "Calibrato",
+    "calibDefault": "96 DPI",
+    "modeRuler": "Righello",
+    "modeRing": "Anello",
+    "modeScrew": "Vite",
+    "modeBattery": "Batteria",
+    "modeWatch": "Orologio",
+    "modeCalib": "Calibra",
+    "edgeInsetBtn": "Zero interno",
+    "edgeFlushBtn": "Zero bordo",
+    "frozenState": "Bloccato",
+    "freeze": "Blocca",
+    "unfreeze": "Sblocca",
+    "rulerHint": "Trascina la linea sul righello e allinea l’oggetto allo 0.",
+    "ringHint": "Appoggia l’anello e allinea il cerchio al bordo interno.",
+    "screwHint": "Controlla il diametro sopra e il filetto 60° sotto.",
+    "batteryHint": "Posiziona la pila nel contorno. Le pile a bottone mostrano lo spessore sotto.",
+    "watchHint": "Diametro cassa corona esclusa. Tacche in basso per il cinturino.",
+    "calibHint": "Appoggia una carta (85.60 × 53.98 mm), zoom al 100 %.",
+    "zeroBtn": "0",
+    "soundOnLabel": "Suono attivo",
+    "soundOffLabel": "Suono spento",
+    "lblInnerDia": "DI",
+    "lblCircum": "Circ.",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "Diametro interno",
+    "watchSliderLabel": "Diametro cassa",
+    "calibSliderLabel": "px/mm",
+    "pitchCoarse": "Grosso",
+    "pitchFine": "Fine",
+    "lblMetric": "Misura",
+    "lblOuterDia": "Ø est.",
+    "lblPitch": "Passo P",
+    "lblSpan10": "10 passi",
+    "lblHex": "Chiave s",
+    "rotateBtn": "Ruota",
+    "rotateCard": "Ruota carta",
+    "lblCell": "Tipo",
+    "lblDims": "Misure",
+    "lblVolt": "Volt",
+    "lblNotes": "Note",
+    "batNoteAA": "Pila stilo AA",
+    "batNoteAAA": "Pila ministilo AAA",
+    "batNoteCR2032": "Bottone 20 mm (3.2 mm)",
+    "batNoteCR2025": "Bottone sottile (2.5 mm)",
+    "batNoteCR1632": "Bottone compatto 16 mm",
+    "batNoteCR2450": "Bottone grande",
+    "batNote18650": "Cella litio 18650",
+    "batNoteC": "Mezza torcia C",
+    "batNote9V": "Pila rettangolare 9 V",
+    "lblCaseDia": "Cassa Ø",
+    "lblLug": "Lug-to-lug",
+    "lblStrap": "Cinturino",
+    "saveCalib": "Salva",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "Calibrazione salvata",
+    "calibResetToast": "Ripristinato a 96 DPI",
+    "shareTool": "Condividi",
+    "shareCopied": "Link copiato",
+    "shareFailed": "Seleziona il link da copiare",
+    "prefsTitle": "Preferenze",
+    "prefSoundLabel": "Suono clic",
+    "prefUnitLabel": "Unità predefinita",
+    "resetAllBtn": "Azzera calibrazione e impostazioni",
+    "resetConfirmAsk": "Eliminare i dati salvati?",
+    "confirmYes": "Elimina",
+    "confirmNo": "Annulla",
+    "resetAllToast": "Dati eliminati",
+    "helpCalib": "Calibra: In **Calibra** tieni lo zoom al **100 %**, allinea la carta (**85.60 × 53.98 mm**) e premi **Salva**.",
+    "helpMeasure": "Misura: Trascina la linea o usa **− / +**, poi **Blocca**.",
+    "helpKeys": "Tasti: **Frecce** (**Shift** ×10), **Spazio/F** blocca, **U** unità, **Ctrl/⌘+S** offline.",
+    "helpPrivacy": "Privacy: Solo SVG, **zero fotocamera, zero permessi, zero upload**.",
+    "moreApps": "Altre app di TaiOne ↗",
+    "rulerAria": "Righello interattivo",
+    "ringAria": "Misuratore anelli",
+    "screwAria": "Comparatore viti",
+    "batteryAria": "Sagoma batteria",
+    "watchAria": "Diametro orologio",
+    "calibAria": "Sagoma carta"
+  },
+  "ru": {
+    "name": "Русский",
+    "appTitle": "Экранная линейка",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "openCalib": "Калибровка",
+    "modeNavLabel": "Инструменты",
+    "unitGroupLabel": "Единицы",
+    "pitchGroupLabel": "Шаг резьбы",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "errorNotice": "Ошибка отображения.",
+    "reloadApp": "Обновить",
+    "resetSettings": "Сбросить",
+    "calibNotice": "Не откалибровано (96 DPI). Приложите карту.",
+    "calibCta": "Калибровка",
+    "calibDone": "Готово",
+    "calibDefault": "96 DPI",
+    "modeRuler": "Линейка",
+    "modeRing": "Кольцо",
+    "modeScrew": "Винт",
+    "modeBattery": "Батарея",
+    "modeWatch": "Часы",
+    "modeCalib": "Калибр.",
+    "edgeInsetBtn": "Отступ 0",
+    "edgeFlushBtn": "От края",
+    "frozenState": "Зафикс.",
+    "freeze": "Фикс.",
+    "unfreeze": "Снять",
+    "rulerHint": "Перетащите курсор и выровняйте предмет по линии 0.",
+    "ringHint": "Положите кольцо и совместите круг с внутренним краем.",
+    "screwHint": "Сверху диаметр M2–M10, снизу шаг резьбы 60°.",
+    "batteryHint": "Сверьте батарейку с контуром. Для таблеток указана толщина.",
+    "watchHint": "Диаметр без заводной головки. Внизу шкала ремешка.",
+    "calibHint": "Приложите карту (85.60 × 53.98 мм), масштаб 100 %.",
+    "zeroBtn": "0",
+    "soundOnLabel": "Звук вкл",
+    "soundOffLabel": "Звук выкл",
+    "lblInnerDia": "Внутр. Ø",
+    "lblCircum": "Окружн.",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "Диаметр кольца",
+    "watchSliderLabel": "Диаметр часов",
+    "calibSliderLabel": "px/mm",
+    "pitchCoarse": "Крупн.",
+    "pitchFine": "Мелк.",
+    "lblMetric": "Размер",
+    "lblOuterDia": "Ø нар.",
+    "lblPitch": "Шаг P",
+    "lblSpan10": "10 витков",
+    "lblHex": "Ключ s",
+    "rotateBtn": "Повернуть",
+    "rotateCard": "Поворот",
+    "lblCell": "Тип",
+    "lblDims": "Размер",
+    "lblVolt": "Вольт",
+    "lblNotes": "Прим.",
+    "batNoteAA": "Пальчиковая AA",
+    "batNoteAAA": "Мизинчиковая AAA",
+    "batNoteCR2032": "Таблетка 20 мм (3.2 мм)",
+    "batNoteCR2025": "Тонкая 20 мм (2.5 мм)",
+    "batNoteCR1632": "Компактная 16 мм",
+    "batNoteCR2450": "Крупная таблетка",
+    "batNote18650": "Литий-ионная 18650",
+    "batNoteC": "Средняя C",
+    "batNote9V": "Крона 9 В",
+    "lblCaseDia": "Корпус Ø",
+    "lblLug": "Lug-to-lug",
+    "lblStrap": "Ремешок",
+    "saveCalib": "Сохранить",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "Калибровка сохранена",
+    "calibResetToast": "Сброшено к 96 DPI",
+    "shareTool": "Поделиться",
+    "shareCopied": "Ссылка скопирована",
+    "shareFailed": "Скопируйте ссылку выше",
+    "prefsTitle": "Настройки",
+    "prefSoundLabel": "Звук трещотки",
+    "prefUnitLabel": "Единица по умолчанию",
+    "resetAllBtn": "Сбросить всё",
+    "resetConfirmAsk": "Удалить сохранённые данные?",
+    "confirmYes": "Удалить",
+    "confirmNo": "Отмена",
+    "resetAllToast": "Данные очищены",
+    "helpCalib": "Калибровка: в **Калибр.** держите масштаб **100 %**, приложите карту (**85.60 × 53.98 мм**) и нажмите **Сохранить**.",
+    "helpMeasure": "Измерение: тяните линию или **− / +**, нажмите **Фикс.**.",
+    "helpKeys": "Клавиши: **Стрелки** (**Shift** ×10), **Пробел/F** фикс., **U** ед., **Ctrl/⌘+S** офлайн.",
+    "helpPrivacy": "Приватность: чистый SVG, **без камеры, прав и загрузок**.",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "rulerAria": "Линейка",
+    "ringAria": "Калибр колец",
+    "screwAria": "Резьбомер",
+    "batteryAria": "Шаблон батареи",
+    "watchAria": "Калибр часов",
+    "calibAria": "Рамка карты"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appTitle": "Ekran Cetveli",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "openCalib": "Kalibrasyon",
+    "modeNavLabel": "Araçlar",
+    "unitGroupLabel": "Birim",
+    "pitchGroupLabel": "Diş adımı",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "errorNotice": "Beklenmeyen görüntü hatası.",
+    "reloadApp": "Yenile",
+    "resetSettings": "Sıfırla",
+    "calibNotice": "Kalibre edilmedi (96 DPI). Kartla kalibre edin.",
+    "calibCta": "Kalibre et",
+    "calibDone": "Kalibre",
+    "calibDefault": "96 DPI",
+    "modeRuler": "Cetvel",
+    "modeRing": "Yüzük",
+    "modeScrew": "Vida",
+    "modeBattery": "Pil",
+    "modeWatch": "Saat",
+    "modeCalib": "Kalibre",
+    "edgeInsetBtn": "İç sıfır",
+    "edgeFlushBtn": "Kenar sıfır",
+    "frozenState": "Kilitli",
+    "freeze": "Sabitle",
+    "unfreeze": "Aç",
+    "rulerHint": "Çizgiyi sürükleyin ve nesneyi 0 hizasına koyun.",
+    "ringHint": "Yüzüğü koyun ve halkayı iç kenara eşitleyin.",
+    "screwHint": "Üstte çap (M2–M10), altta 60° diş adımı.",
+    "batteryHint": "Pili çizgi içine koyun. Düğme pillerde kalınlık altta.",
+    "watchHint": "Tepe hariç kasa çapı. Altta kordon genişliği.",
+    "calibHint": "Kartı (85.60 × 53.98 mm) %100 yakınlaştırmada eşleştirin.",
+    "zeroBtn": "0",
+    "soundOnLabel": "Ses açık",
+    "soundOffLabel": "Ses kapalı",
+    "lblInnerDia": "İç Ø",
+    "lblCircum": "Çevre",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "Yüzük çapı",
+    "watchSliderLabel": "Saat çapı",
+    "calibSliderLabel": "px/mm",
+    "pitchCoarse": "Kalın",
+    "pitchFine": "İnce",
+    "lblMetric": "Ölçü",
+    "lblOuterDia": "Dış Ø",
+    "lblPitch": "Adım P",
+    "lblSpan10": "10 diş",
+    "lblHex": "Anahtar",
+    "rotateBtn": "Döndür",
+    "rotateCard": "Kart döndür",
+    "lblCell": "Tip",
+    "lblDims": "Boyut",
+    "lblVolt": "Voltaj",
+    "lblNotes": "Not",
+    "batNoteAA": "AA kalem pil",
+    "batNoteAAA": "AAA ince pil",
+    "batNoteCR2032": "20 mm düğme pil (3.2 mm)",
+    "batNoteCR2025": "İnce 20 mm (2.5 mm)",
+    "batNoteCR1632": "16 mm düğme pil",
+    "batNoteCR2450": "Büyük düğme pil",
+    "batNote18650": "18650 lityum pil",
+    "batNoteC": "Orta boy C pil",
+    "batNote9V": "9 V dikdörtgen pil",
+    "lblCaseDia": "Kasa Ø",
+    "lblLug": "Lug-to-lug",
+    "lblStrap": "Kordon",
+    "saveCalib": "Kaydet",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "Kalibrasyon kaydedildi",
+    "calibResetToast": "96 DPI sıfırlandı",
+    "shareTool": "Paylaş",
+    "shareCopied": "Bağlantı kopyalandı",
+    "shareFailed": "Kopyalamak için bağlantıyı seçin",
+    "prefsTitle": "Tercihler",
+    "prefSoundLabel": "Tık sesi",
+    "prefUnitLabel": "Varsayılan birim",
+    "resetAllBtn": "Ayarları sıfırla",
+    "resetConfirmAsk": "Kayıtlı veriler silinsin mi?",
+    "confirmYes": "Sil",
+    "confirmNo": "İptal",
+    "resetAllToast": "Veriler silindi",
+    "helpCalib": "Kalibrasyon: **Kalibre** sekmesinde **%100** yakınlaştırmada kartı (**85.60 × 53.98 mm**) hizalayıp **Kaydet**.",
+    "helpMeasure": "Ölçüm: Çizgiyi sürükleyin veya **− / +** kullanıp **Sabitle** ile kilitleyin.",
+    "helpKeys": "Kısayollar: **Oklar** (**Shift** ×10), **Boşluk/F** sabitle, **U** birim, **Ctrl/⌘+S** çevrimdışı.",
+    "helpPrivacy": "Gizlilik: Saf SVG, **kamera, izin ve yükleme yok**.",
+    "moreApps": "TaiOne’un diğer uygulamaları ↗",
+    "rulerAria": "Ekran cetveli",
+    "ringAria": "Yüzük ölçer",
+    "screwAria": "Vida ölçer",
+    "batteryAria": "Pil şablonu",
+    "watchAria": "Saat çapı",
+    "calibAria": "Kart çerçevesi"
+  },
+  "ar": {
+    "name": "العربية",
+    "appTitle": "مسطرة الشاشة",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "openCalib": "المعايرة",
+    "modeNavLabel": "الأدوات",
+    "unitGroupLabel": "الوحدات",
+    "pitchGroupLabel": "خطوة السن",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "errorNotice": "حدث خطأ غير متوقع.",
+    "reloadApp": "إعادة تحميل",
+    "resetSettings": "إعادة تعيين",
+    "calibNotice": "غير معاير (96 DPI). عاير باستخدام بطاقة قياسية.",
+    "calibCta": "معايرة",
+    "calibDone": "تمت المعايرة",
+    "calibDefault": "96 DPI افتراضي",
+    "modeRuler": "مسطرة",
+    "modeRing": "خاتم",
+    "modeScrew": "برغي",
+    "modeBattery": "بطارية",
+    "modeWatch": "ساعة",
+    "modeCalib": "معايرة",
+    "edgeInsetBtn": "صفر داخلي",
+    "edgeFlushBtn": "صفر الحافة",
+    "frozenState": "مثبّت",
+    "freeze": "تثبيت",
+    "unfreeze": "إلغاء",
+    "rulerHint": "اسحب الخط الأحمر وحاذِ الجسم مع الصفر.",
+    "ringHint": "ضع الخاتم وطابق الدائرة مع الحافة الداخلية.",
+    "screwHint": "طابق القطر أعلى والسن بزاوية 60° أسفل.",
+    "batteryHint": "ضع البطارية داخل الإطار المنقّط.",
+    "watchHint": "قطر الساعة دون التاج؛ القياسات السفلية للسوار.",
+    "calibHint": "ضع بطاقة (85.60 × 53.98 مم) عند تكبير 100%.",
+    "zeroBtn": "0",
+    "soundOnLabel": "الصوت مفعل",
+    "soundOffLabel": "الصوت معطل",
+    "lblInnerDia": "القطر",
+    "lblCircum": "المحيط",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "قطر الخاتم",
+    "watchSliderLabel": "قطر الساعة",
+    "calibSliderLabel": "px/mm",
+    "pitchCoarse": "خشن",
+    "pitchFine": "ناعم",
+    "lblMetric": "المقاس",
+    "lblOuterDia": "القطر",
+    "lblPitch": "الخطوة",
+    "lblSpan10": "10 أسنان",
+    "lblHex": "مفتاح",
+    "rotateBtn": "تدوير",
+    "rotateCard": "تدوير البطاقة",
+    "lblCell": "النوع",
+    "lblDims": "الحجم",
+    "lblVolt": "الجهد",
+    "lblNotes": "ملاحظات",
+    "batNoteAA": "بطارية AA أسطوانية",
+    "batNoteAAA": "بطارية AAA رفيعة",
+    "batNoteCR2032": "بطارية زر 20 مم (3.2 مم)",
+    "batNoteCR2025": "بطارية زر رفيعة (2.5 مم)",
+    "batNoteCR1632": "بطارية زر 16 مم",
+    "batNoteCR2450": "بطارية زر كبيرة",
+    "batNote18650": "خلية ليثيوم 18650",
+    "batNoteC": "بطارية متوسطة C",
+    "batNote9V": "بطارية 9 فولت مستطيلة",
+    "lblCaseDia": "العلبة Ø",
+    "lblLug": "طول العروة",
+    "lblStrap": "السوار",
+    "saveCalib": "حفظ",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "تم حفظ المعايرة",
+    "calibResetToast": "تمت الإعادة إلى 96 DPI",
+    "shareTool": "مشاركة الأداة",
+    "shareCopied": "تم نسخ الرابط",
+    "shareFailed": "انسخ الرابط أعلاه",
+    "prefsTitle": "التفضيلات",
+    "prefSoundLabel": "صوت النقر",
+    "prefUnitLabel": "الوحدة الافتراضية",
+    "resetAllBtn": "مسح المعايرة والإعدادات",
+    "resetConfirmAsk": "مسح البيانات المحفوظة؟",
+    "confirmYes": "مسح",
+    "confirmNo": "إلغاء",
+    "resetAllToast": "تم مسح البيانات",
+    "helpCalib": "المعايرة: في **معايرة** أبقِ التكبير **100%** وطابق بطاقة (**85.60 × 53.98 مم**) ثم اضغط **حفظ**.",
+    "helpMeasure": "القياس: اسحب الخط أو **− / +** ثم **تثبيت**.",
+    "helpKeys": "الاختصارات: **الأسهم** (**Shift** ×10)، **مسافة/F** تثبيت، **U** وحدة، **Ctrl/⌘+S** دون اتصال.",
+    "helpPrivacy": "الخصوصية: SVG فقط، **بلا كاميرا أو أذونات أو رفع بيانات**.",
+    "moreApps": "تطبيقات TaiOne الأخرى ↗",
+    "rulerAria": "مسطرة تفاعلية",
+    "ringAria": "مقياس الخواتم",
+    "screwAria": "مقياس البراغي",
+    "batteryAria": "قالب البطاريات",
+    "watchAria": "مقياس قطر الساعة",
+    "calibAria": "إطار البطاقة"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "स्क्रीन रूलर",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "openCalib": "कैलिब्रेशन",
+    "modeNavLabel": "उपकरण",
+    "unitGroupLabel": "इकाई",
+    "pitchGroupLabel": "थ्रेड पिच",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "errorNotice": "अप्रत्याशित प्रदर्शन त्रुटि।",
+    "reloadApp": "रीलोड",
+    "resetSettings": "रीसेट",
+    "calibNotice": "असंतुलित (96 DPI)। कार्ड से कैलिब्रेट करें।",
+    "calibCta": "कैलिब्रेट",
+    "calibDone": "कैलिब्रेटेड",
+    "calibDefault": "96 DPI",
+    "modeRuler": "स्केल",
+    "modeRing": "अंगूठी",
+    "modeScrew": "स्क्रू",
+    "modeBattery": "बैटरी",
+    "modeWatch": "घड़ी",
+    "modeCalib": "कैलिब.",
+    "edgeInsetBtn": "इनसेट 0",
+    "edgeFlushBtn": "किनारा 0",
+    "frozenState": "लॉक",
+    "freeze": "रोकें",
+    "unfreeze": "खोलें",
+    "rulerHint": "लाइन खींचकर वस्तु को 0 से मिलाएँ।",
+    "ringHint": "अंगूठी रखकर वृत्त को भीतरी किनारे से मिलाएँ।",
+    "screwHint": "ऊपर व्यास (M2–M10) और नीचे 60° पिच देखें।",
+    "batteryHint": "बैटरी को रूपरेखा के अंदर रखें।",
+    "watchHint": "क्राउन छोड़कर घड़ी व्यास मापें।",
+    "calibHint": "कार्ड (85.60 × 53.98 mm) को 100% ज़ूम पर मिलाएँ।",
+    "zeroBtn": "0",
+    "soundOnLabel": "ध्वनि चालू",
+    "soundOffLabel": "ध्वनि बंद",
+    "lblInnerDia": "भीतरी Ø",
+    "lblCircum": "परिधि",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "अंगूठी व्यास",
+    "watchSliderLabel": "घड़ी व्यास",
+    "calibSliderLabel": "px/mm",
+    "pitchCoarse": "मोटा",
+    "pitchFine": "बारीक",
+    "lblMetric": "साइज",
+    "lblOuterDia": "बाहरी Ø",
+    "lblPitch": "पिच P",
+    "lblSpan10": "10 थ्रेड",
+    "lblHex": "रिंच",
+    "rotateBtn": "घुमाएँ",
+    "rotateCard": "कार्ड घुमाएँ",
+    "lblCell": "प्रकार",
+    "lblDims": "आकार",
+    "lblVolt": "वोल्ट",
+    "lblNotes": "नोट",
+    "batNoteAA": "मानक AA बैटरी",
+    "batNoteAAA": "पतली AAA बैटरी",
+    "batNoteCR2032": "20 mm कॉइन सेल (3.2 mm)",
+    "batNoteCR2025": "पतला 20 mm (2.5 mm)",
+    "batNoteCR1632": "16 mm कॉइन सेल",
+    "batNoteCR2450": "बड़ा कॉइन सेल",
+    "batNote18650": "लिथियम सेल 18650",
+    "batNoteC": "मध्यम C सेल",
+    "batNote9V": "9V आयताकार बैटरी",
+    "lblCaseDia": "केस Ø",
+    "lblLug": "लग दूरी",
+    "lblStrap": "पट्टा",
+    "saveCalib": "सहेजें",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "कैलिब्रेशन सहेजा गया",
+    "calibResetToast": "96 DPI रीसेट",
+    "shareTool": "साझा करें",
+    "shareCopied": "लिंक कॉपी हुआ",
+    "shareFailed": "ऊपर दिया लिंक कॉपी करें",
+    "prefsTitle": "पसंद",
+    "prefSoundLabel": "क्लिक ध्वनि",
+    "prefUnitLabel": "डिफ़ॉल्ट इकाई",
+    "resetAllBtn": "सेटिंग्स साफ़ करें",
+    "resetConfirmAsk": "सहेजा डेटा मिटाएँ?",
+    "confirmYes": "मिटाएँ",
+    "confirmNo": "रद्द करें",
+    "resetAllToast": "डेटा साफ़ हुआ",
+    "helpCalib": "कैलिब्रेट: **कैलिब.** में **100%** ज़ूम रखकर कार्ड (**85.60 × 53.98 mm**) मिलाएँ और **सहेजें** दबाएँ।",
+    "helpMeasure": "मापें: लाइन खींचें या **− / +** दबाएँ, फिर **रोकें** से लॉक करें।",
+    "helpKeys": "कुंजियाँ: **तीर** (**Shift** ×10), **Space/F** लॉक, **U** इकाई, **Ctrl/⌘+S** ऑफ़लाइन।",
+    "helpPrivacy": "गोपनीयता: शुद्ध SVG, **बिना कैमरा, अनुमति या अपलोड**।",
+    "moreApps": "TaiOne के अन्य ऐप ↗",
+    "rulerAria": "इंटरैक्टिव रूलर",
+    "ringAria": "रिंग गेज",
+    "screwAria": "स्क्रू गेज",
+    "batteryAria": "बैटरी रूपरेखा",
+    "watchAria": "घड़ी गेज",
+    "calibAria": "कार्ड फ़्रेम"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appTitle": "স্ক্রিন রুলার",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "openCalib": "ক্যালিব্রেট",
+    "modeNavLabel": "টুল",
+    "unitGroupLabel": "একক",
+    "pitchGroupLabel": "থ্রেড পিচ",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "errorNotice": "অপ্রত্যাশিত ত্রুটি ঘটেছে।",
+    "reloadApp": "রিলোড",
+    "resetSettings": "রিসেট",
+    "calibNotice": "ক্যালিব্রেট হয়নি (96 DPI)। কার্ড দিয়ে মিলিয়ে নিন।",
+    "calibCta": "ক্যালিব্রেট",
+    "calibDone": "সম্পন্ন",
+    "calibDefault": "96 DPI",
+    "modeRuler": "রুলার",
+    "modeRing": "আংটি",
+    "modeScrew": "স্ক্রু",
+    "modeBattery": "ব্যাটারি",
+    "modeWatch": "ঘড়ি",
+    "modeCalib": "ক্যালিব.",
+    "edgeInsetBtn": "ভেতর 0",
+    "edgeFlushBtn": "ধার 0",
+    "frozenState": "লক",
+    "freeze": "থামান",
+    "unfreeze": "খুলুন",
+    "rulerHint": "দাগ টেনে বস্তুকে 0-এ মেলান।",
+    "ringHint": "আংটি রেখে ভেতরের কিনারা মেলান।",
+    "screwHint": "উপরে ব্যাস ও নিচে 60° থ্রেড দেখুন।",
+    "batteryHint": "ড্যাশ দাগের ভেতর ব্যাটারি রাখুন।",
+    "watchHint": "ক্রাউন বাদে ঘড়ির ব্যাস।",
+    "calibHint": "কার্ড (85.60 × 53.98 mm) 100% জুমে মেলান।",
+    "zeroBtn": "0",
+    "soundOnLabel": "শব্দ চালু",
+    "soundOffLabel": "শব্দ বন্ধ",
+    "lblInnerDia": "ভেতর Ø",
+    "lblCircum": "পরিধি",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "আংটির ব্যাস",
+    "watchSliderLabel": "ঘড়ির ব্যাস",
+    "calibSliderLabel": "px/mm",
+    "pitchCoarse": "মোটা",
+    "pitchFine": "সূক্ষ্ম",
+    "lblMetric": "মাপ",
+    "lblOuterDia": "বাইরে Ø",
+    "lblPitch": "পিচ P",
+    "lblSpan10": "10 প্যাঁচ",
+    "lblHex": "রেঞ্চ",
+    "rotateBtn": "ঘোরান",
+    "rotateCard": "কার্ড ঘোরান",
+    "lblCell": "ধরন",
+    "lblDims": "আকার",
+    "lblVolt": "ভোল্ট",
+    "lblNotes": "নোট",
+    "batNoteAA": "AA ব্যাটারি",
+    "batNoteAAA": "AAA ব্যাটারি",
+    "batNoteCR2032": "20 mm কয়েন সেল (3.2 mm)",
+    "batNoteCR2025": "পাতলা 20 mm (2.5 mm)",
+    "batNoteCR1632": "16 mm কয়েন সেল",
+    "batNoteCR2450": "বড় কয়েন সেল",
+    "batNote18650": "লিথিয়াম 18650",
+    "batNoteC": "C ব্যাটারি",
+    "batNote9V": "9V ব্যাটারি",
+    "lblCaseDia": "কেস Ø",
+    "lblLug": "লাগ",
+    "lblStrap": "স্ট্র্যাপ",
+    "saveCalib": "সংরক্ষণ",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "সংরক্ষিত হয়েছে",
+    "calibResetToast": "96 DPI করা হয়েছে",
+    "shareTool": "শেয়ার করুন",
+    "shareCopied": "লিঙ্ক কপি হয়েছে",
+    "shareFailed": "উপরের লিঙ্ক কপি করুন",
+    "prefsTitle": "পছন্দ",
+    "prefSoundLabel": "ক্লিক শব্দ",
+    "prefUnitLabel": "ডিফল্ট একক",
+    "resetAllBtn": "সব রিসেট",
+    "resetConfirmAsk": "সব ডেটা মুছবেন?",
+    "confirmYes": "মুছুন",
+    "confirmNo": "বাতিল",
+    "resetAllToast": "ডেটা মুছে ফেলা হয়েছে",
+    "helpCalib": "ক্যালিব্রেশন: **ক্যালিব.** ট্যাবে **100%** জুমে কার্ড (**85.60 × 53.98 mm**) মিলিয়ে **সংরক্ষণ** চাপুন।",
+    "helpMeasure": "মাপ: লাইন টানুন বা **− / +** চাপুন, **থামান** দিয়ে লক করুন।",
+    "helpKeys": "কী: **তীর** (**Shift** ×10), **Space/F** লক, **U** একক, **Ctrl/⌘+S** অফলাইন।",
+    "helpPrivacy": "গোপনীয়তা: শুধু SVG, **ক্যামেরা বা আপলোড নেই**।",
+    "moreApps": "TaiOne-এর আরও অ্যাপ ↗",
+    "rulerAria": "স্ক্রিন রুলার",
+    "ringAria": "আংটি গেজ",
+    "screwAria": "স্ক্রু গেজ",
+    "batteryAria": "ব্যাটারি টেমপ্লেট",
+    "watchAria": "ঘড়ির গেজ",
+    "calibAria": "কার্ড ফ্রেম"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appTitle": "Penggaris Layar",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "openCalib": "Kalibrasi",
+    "modeNavLabel": "Alat",
+    "unitGroupLabel": "Satuan",
+    "pitchGroupLabel": "Ulir",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "errorNotice": "Terjadi kesalahan tampilan.",
+    "reloadApp": "Muat ulang",
+    "resetSettings": "Reset",
+    "calibNotice": "Belum dikalibrasi (96 DPI). Sesuaikan dengan kartu standar.",
+    "calibCta": "Kalibrasi",
+    "calibDone": "Terkalibrasi",
+    "calibDefault": "96 DPI",
+    "modeRuler": "Penggaris",
+    "modeRing": "Cincin",
+    "modeScrew": "Sekrup",
+    "modeBattery": "Baterai",
+    "modeWatch": "Jam",
+    "modeCalib": "Kalib.",
+    "edgeInsetBtn": "Nol dalam",
+    "edgeFlushBtn": "Nol tepi",
+    "frozenState": "Terkunci",
+    "freeze": "Kunci",
+    "unfreeze": "Buka",
+    "rulerHint": "Geser kursor dan sejajarkan benda ke garis 0.",
+    "ringHint": "Letakkan cincin dan cocokkan ke tepi dalam.",
+    "screwHint": "Cek diameter atas dan jarak ulir 60° di bawah.",
+    "batteryHint": "Letakkan baterai di dalam garis putus-putus.",
+    "watchHint": "Diameter bodi tanpa kenop. Skala bawah untuk tali.",
+    "calibHint": "Tempel kartu (85.60 × 53.98 mm), zoom 100%.",
+    "zeroBtn": "0",
+    "soundOnLabel": "Suara aktif",
+    "soundOffLabel": "Suara mati",
+    "lblInnerDia": "ID",
+    "lblCircum": "Kel.",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "Diameter cincin",
+    "watchSliderLabel": "Diameter jam",
+    "calibSliderLabel": "px/mm",
+    "pitchCoarse": "Kasar",
+    "pitchFine": "Halus",
+    "lblMetric": "Ukuran",
+    "lblOuterDia": "Ø luar",
+    "lblPitch": "Pitch P",
+    "lblSpan10": "10 ulir",
+    "lblHex": "Kunci s",
+    "rotateBtn": "Putar",
+    "rotateCard": "Putar kartu",
+    "lblCell": "Tipe",
+    "lblDims": "Ukuran",
+    "lblVolt": "Volt",
+    "lblNotes": "Catatan",
+    "batNoteAA": "Baterai silinder AA",
+    "batNoteAAA": "Baterai ramping AAA",
+    "batNoteCR2032": "Koin 20 mm (3.2 mm)",
+    "batNoteCR2025": "Koin tipis 20 mm (2.5 mm)",
+    "batNoteCR1632": "Koin 16 mm",
+    "batNoteCR2450": "Koin besar",
+    "batNote18650": "Sel litium 18650",
+    "batNoteC": "Baterai C",
+    "batNote9V": "Baterai kotak 9 V",
+    "lblCaseDia": "Bodi Ø",
+    "lblLug": "Lug-to-lug",
+    "lblStrap": "Tali",
+    "saveCalib": "Simpan",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "Kalibrasi disimpan",
+    "calibResetToast": "Direset ke 96 DPI",
+    "shareTool": "Bagikan",
+    "shareCopied": "Tautan disalin",
+    "shareFailed": "Pilih tautan untuk menyalin",
+    "prefsTitle": "Preferensi",
+    "prefSoundLabel": "Suara klik",
+    "prefUnitLabel": "Satuan awal",
+    "resetAllBtn": "Reset semua",
+    "resetConfirmAsk": "Hapus data tersimpan?",
+    "confirmYes": "Hapus",
+    "confirmNo": "Batal",
+    "resetAllToast": "Data dihapus",
+    "helpCalib": "Kalibrasi: Di tab **Kalib.** atur zoom **100%**, sejajarkan kartu (**85.60 × 53.98 mm**) lalu **Simpan**.",
+    "helpMeasure": "Ukur: Geser garis atau **− / +**, ketuk **Kunci**.",
+    "helpKeys": "Pintasan: **Panah** (**Shift** ×10), **Spasi/F** kunci, **U** satuan, **Ctrl/⌘+S** offline.",
+    "helpPrivacy": "Privasi: SVG murni, **tanpa kamera, izin, atau unggahan**.",
+    "moreApps": "Aplikasi TaiOne lainnya ↗",
+    "rulerAria": "Penggaris layar",
+    "ringAria": "Ukur cincin",
+    "screwAria": "Ukur sekrup",
+    "batteryAria": "Pola baterai",
+    "watchAria": "Ukur jam",
+    "calibAria": "Bingkai kartu"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appTitle": "Thước đo màn hình",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "openCalib": "Hiệu chuẩn",
+    "modeNavLabel": "Công cụ",
+    "unitGroupLabel": "Đơn vị",
+    "pitchGroupLabel": "Bước ren",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "errorNotice": "Lỗi hiển thị ngoài ý muốn.",
+    "reloadApp": "Tải lại",
+    "resetSettings": "Đặt lại",
+    "calibNotice": "Chưa hiệu chuẩn (96 DPI). Dùng thẻ chuẩn để căn chỉnh.",
+    "calibCta": "Hiệu chuẩn",
+    "calibDone": "Đã chuẩn",
+    "calibDefault": "96 DPI",
+    "modeRuler": "Thước",
+    "modeRing": "Nhẫn",
+    "modeScrew": "Vít",
+    "modeBattery": "Pin",
+    "modeWatch": "Đồng hồ",
+    "modeCalib": "Chuẩn",
+    "edgeInsetBtn": "Vạch 0 lùi",
+    "edgeFlushBtn": "Vạch 0 mép",
+    "frozenState": "Đã khóa",
+    "freeze": "Khóa",
+    "unfreeze": "Mở khóa",
+    "rulerHint": "Kéo vạch đỏ và đặt vật sát vạch 0.",
+    "ringHint": "Đặt nhẫn lên và chỉnh vòng tròn khớp mép trong.",
+    "screwHint": "Đo đường kính phía trên và bước ren 60° phía dưới.",
+    "batteryHint": "Đặt pin vào khung nét đứt.",
+    "watchHint": "Đường kính mặt không gồm núm vặn.",
+    "calibHint": "Đặt thẻ (85.60 × 53.98 mm), giữ thu phóng 100%.",
+    "zeroBtn": "0",
+    "soundOnLabel": "Bật âm thanh",
+    "soundOffLabel": "Tắt âm thanh",
+    "lblInnerDia": "ĐK trong",
+    "lblCircum": "Chu vi",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "Đường kính nhẫn",
+    "watchSliderLabel": "Đường kính đồng hồ",
+    "calibSliderLabel": "px/mm",
+    "pitchCoarse": "Thô",
+    "pitchFine": "Mịn",
+    "lblMetric": "Cỡ",
+    "lblOuterDia": "Ø ngoài",
+    "lblPitch": "Bước P",
+    "lblSpan10": "10 ren",
+    "lblHex": "Cờ lê",
+    "rotateBtn": "Xoay",
+    "rotateCard": "Xoay thẻ",
+    "lblCell": "Loại",
+    "lblDims": "Kích cỡ",
+    "lblVolt": "Áp",
+    "lblNotes": "Ghi chú",
+    "batNoteAA": "Pin tiểu AA",
+    "batNoteAAA": "Pin đũa AAA",
+    "batNoteCR2032": "Pin cúc 20 mm (3.2 mm)",
+    "batNoteCR2025": "Pin cúc mỏng (2.5 mm)",
+    "batNoteCR1632": "Pin cúc 16 mm",
+    "batNoteCR2450": "Pin cúc lớn",
+    "batNote18650": "Pin lithium 18650",
+    "batNoteC": "Pin trung C",
+    "batNote9V": "Pin vuông 9 V",
+    "lblCaseDia": "Mặt Ø",
+    "lblLug": "Lug-to-lug",
+    "lblStrap": "Dây đeo",
+    "saveCalib": "Lưu",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "Đã lưu hiệu chuẩn",
+    "calibResetToast": "Đã về 96 DPI",
+    "shareTool": "Chia sẻ",
+    "shareCopied": "Đã sao chép liên kết",
+    "shareFailed": "Chọn liên kết để sao chép",
+    "prefsTitle": "Tùy chọn",
+    "prefSoundLabel": "Âm bấm cơ",
+    "prefUnitLabel": "Đơn vị mặc định",
+    "resetAllBtn": "Đặt lại tất cả",
+    "resetConfirmAsk": "Xóa dữ liệu đã lưu?",
+    "confirmYes": "Xóa",
+    "confirmNo": "Hủy",
+    "resetAllToast": "Đã xóa dữ liệu",
+    "helpCalib": "Hiệu chuẩn: Ở mục **Chuẩn**, giữ zoom **100%**, khớp thẻ (**85.60 × 53.98 mm**) rồi bấm **Lưu**.",
+    "helpMeasure": "Đo: Kéo vạch hoặc bấm **− / +**, bấm **Khóa** để giữ số.",
+    "helpKeys": "Phím tắt: **Mũi tên** (**Shift** ×10), **Space/F** khóa, **U** đơn vị, **Ctrl/⌘+S** ngoại tuyến.",
+    "helpPrivacy": "Riêng tư: SVG thuần, **không camera, không quyền, không tải lên**.",
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
+    "rulerAria": "Thước màn hình",
+    "ringAria": "Cỡ nhẫn",
+    "screwAria": "Đo vít",
+    "batteryAria": "Khung pin",
+    "watchAria": "Đường kính đồng hồ",
+    "calibAria": "Khung thẻ"
+  },
+  "th": {
+    "name": "ไทย",
+    "appTitle": "ไม้บรรทัดหน้าจอ",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "openCalib": "ปรับเทียบ",
+    "modeNavLabel": "เครื่องมือ",
+    "unitGroupLabel": "หน่วย",
+    "pitchGroupLabel": "ระยะเกลียว",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "errorNotice": "เกิดข้อผิดพลาดในการแสดงผล",
+    "reloadApp": "โหลดใหม่",
+    "resetSettings": "รีเซ็ต",
+    "calibNotice": "ยังไม่ปรับเทียบ (96 DPI) กรุณาเทียบกับบัตรมาตรฐาน",
+    "calibCta": "ปรับเทียบ",
+    "calibDone": "ปรับเทียบแล้ว",
+    "calibDefault": "96 DPI",
+    "modeRuler": "ไม้บรรทัด",
+    "modeRing": "แหวน",
+    "modeScrew": "สกรู",
+    "modeBattery": "ถ่าน",
+    "modeWatch": "นาฬิกา",
+    "modeCalib": "ปรับเทียบ",
+    "edgeInsetBtn": "0 ด้านใน",
+    "edgeFlushBtn": "0 ชิดขอบ",
+    "frozenState": "ล็อก",
+    "freeze": "ล็อกค่า",
+    "unfreeze": "ปลดล็อก",
+    "rulerHint": "ลากเส้นสีแดงและวางวัตถุชิดเส้น 0",
+    "ringHint": "วางแหวนแล้วปรับวงให้พอดีขอบด้านใน",
+    "screwHint": "เทียบขนาดด้านบนและเกลียว 60° ด้านล่าง",
+    "batteryHint": "วางถ่านในกรอบเส้นประ",
+    "watchHint": "ขนาดตัวเรือนไม่รวมเม็ดมะยม",
+    "calibHint": "วางบัตร (85.60 × 53.98 มม.) ที่ซูม 100%",
+    "zeroBtn": "0",
+    "soundOnLabel": "เปิดเสียง",
+    "soundOffLabel": "ปิดเสียง",
+    "lblInnerDia": "วงใน",
+    "lblCircum": "รอบวง",
+    "lblTWJP": "TW / JP",
+    "lblUS": "US / CA",
+    "lblEU": "EU / ISO",
+    "lblUK": "UK / AU",
+    "ringSliderLabel": "ขนาดแหวน",
+    "watchSliderLabel": "ขนาดนาฬิกา",
+    "calibSliderLabel": "px/mm",
+    "pitchCoarse": "หยาบ",
+    "pitchFine": "ละเอียด",
+    "lblMetric": "ขนาด",
+    "lblOuterDia": "Ø นอก",
+    "lblPitch": "พิทช์ P",
+    "lblSpan10": "10 เกลียว",
+    "lblHex": "ประแจ",
+    "rotateBtn": "หมุน",
+    "rotateCard": "หมุนบัตร",
+    "lblCell": "ชนิด",
+    "lblDims": "ขนาด",
+    "lblVolt": "โวลต์",
+    "lblNotes": "หมายเหตุ",
+    "batNoteAA": "ถ่าน AA",
+    "batNoteAAA": "ถ่าน AAA",
+    "batNoteCR2032": "ถ่านกระดุม 20 มม. (3.2 มม.)",
+    "batNoteCR2025": "แบบบาง 20 มม. (2.5 มม.)",
+    "batNoteCR1632": "ถ่านกระดุม 16 มม.",
+    "batNoteCR2450": "ถ่านกระดุมใหญ่",
+    "batNote18650": "ลิเธียม 18650",
+    "batNoteC": "ถ่าน C",
+    "batNote9V": "ถ่าน 9V",
+    "lblCaseDia": "เรือน Ø",
+    "lblLug": "Lug-to-lug",
+    "lblStrap": "สาย",
+    "saveCalib": "บันทึก",
+    "resetDpi": "96 DPI",
+    "calibSavedToast": "บันทึกการปรับเทียบแล้ว",
+    "calibResetToast": "รีเซ็ตเป็น 96 DPI",
+    "shareTool": "แชร์",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "เลือกลิงก์ด้านบนเพื่อคัดลอก",
+    "prefsTitle": "การตั้งค่า",
+    "prefSoundLabel": "เสียงคลิก",
+    "prefUnitLabel": "หน่วยเริ่มต้น",
+    "resetAllBtn": "ล้างค่าทั้งหมด",
+    "resetConfirmAsk": "ลบข้อมูลที่บันทึกไว้?",
+    "confirmYes": "ลบ",
+    "confirmNo": "ยกเลิก",
+    "resetAllToast": "ลบข้อมูลแล้ว",
+    "helpCalib": "ปรับเทียบ: ที่หน้า **ปรับเทียบ** ใช้ซูม **100%** ทาบบัตร (**85.60 × 53.98 มม.**) แล้วกด **บันทึก**",
+    "helpMeasure": "วัด: ลากเส้นหรือกด **− / +** แล้วกด **ล็อกค่า**",
+    "helpKeys": "คีย์ลัด: **ลูกศร** (**Shift** ×10), **Space/F** ล็อก, **U** หน่วย, **Ctrl/⌘+S** ออฟไลน์",
+    "helpPrivacy": "ความเป็นส่วนตัว: SVG ล้วน **ไม่ใช้กล้อง ไม่ขอสิทธิ์ ไม่อัปโหลด**",
+    "moreApps": "แอปอื่นของ TaiOne ↗",
+    "rulerAria": "ไม้บรรทัด",
+    "ringAria": "เกจแหวน",
+    "screwAria": "เกจสกรู",
+    "batteryAria": "แม่แบบถ่าน",
+    "watchAria": "เกจนาฬิกา",
+    "calibAria": "กรอบบัตร"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const STORAGE_KEY = 'screen-ruler.state.v1';
+const LANG_STORAGE_KEY = 'screen-ruler.language';
+const DEFAULT_PX_PER_MM = 96 / 25.4;
+const CARD_W_MM = 85.6;
+const CARD_H_MM = 53.98;
+const CARD_R_MM = 3.18;
+const MIN_PX_MM = 1.8;
+const MAX_PX_MM = 10.0;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+// ISO 261 / ISO 724 metric screw data (mm)
+const SCREWS = [
+  { id: 'M2',   d: 2.0, coarse: 0.40, fine: 0.25, hex: '4 mm' },
+  { id: 'M2.5', d: 2.5, coarse: 0.45, fine: 0.35, hex: '5 mm' },
+  { id: 'M3',   d: 3.0, coarse: 0.50, fine: 0.35, hex: '5.5 mm' },
+  { id: 'M4',   d: 4.0, coarse: 0.70, fine: 0.50, hex: '7 mm' },
+  { id: 'M5',   d: 5.0, coarse: 0.80, fine: 0.50, hex: '8 mm' },
+  { id: 'M6',   d: 6.0, coarse: 1.00, fine: 0.75, hex: '10 mm' },
+  { id: 'M8',   d: 8.0, coarse: 1.25, fine: 1.00, hex: '13 mm' },
+  { id: 'M10',  d: 10.0, coarse: 1.50, fine: 1.25, hex: '16 / 17 mm' }
+];
+
+// IEC standard battery dimensions (mm)
+const BATTERIES = [
+  { id: 'AA',     name: 'AA (LR6)',   kind: 'cyl',  d: 14.5, l: 50.5, volt: '1.5 V', noteKey: 'batNoteAA' },
+  { id: 'AAA',    name: 'AAA (LR03)', kind: 'cyl',  d: 10.5, l: 44.5, volt: '1.5 V', noteKey: 'batNoteAAA' },
+  { id: 'CR2032', name: 'CR2032',     kind: 'coin', d: 20.0, t: 3.2,  volt: '3.0 V', noteKey: 'batNoteCR2032' },
+  { id: 'CR2025', name: 'CR2025',     kind: 'coin', d: 20.0, t: 2.5,  volt: '3.0 V', noteKey: 'batNoteCR2025' },
+  { id: 'CR1632', name: 'CR1632',     kind: 'coin', d: 16.0, t: 3.2,  volt: '3.0 V', noteKey: 'batNoteCR1632' },
+  { id: 'CR2450', name: 'CR2450',     kind: 'coin', d: 24.5, t: 5.0,  volt: '3.0 V', noteKey: 'batNoteCR2450' },
+  { id: '18650',  name: '18650',      kind: 'cyl',  d: 18.4, l: 65.0, volt: '3.7 V', noteKey: 'batNote18650' },
+  { id: 'C',      name: 'C (LR14)',   kind: 'cyl',  d: 26.2, l: 50.0, volt: '1.5 V', noteKey: 'batNoteC' },
+  { id: '9V',     name: '9V (6LR61)', kind: 'rect', w: 26.5, l: 48.5, t: 17.5, volt: '9.0 V', noteKey: 'batNote9V' }
+];
+
+const WATCH_PRESETS = [28, 31, 34, 36, 38, 40, 42, 44, 45];
+
+// UK BS 1283 inner circumference table (mm)
+const UK_SIZES = [
+  ['A', 37.8], ['B', 39.1], ['C', 40.3], ['D', 41.6], ['E', 42.9],
+  ['F', 44.2], ['G', 45.5], ['H', 46.8], ['I', 48.0], ['J', 48.7],
+  ['K', 50.0], ['L', 51.2], ['M', 52.5], ['N', 53.8], ['O', 55.1],
+  ['P', 56.3], ['Q', 57.6], ['R', 58.9], ['S', 60.2], ['T', 61.4],
+  ['U', 62.7], ['V', 64.0], ['W', 65.3], ['X', 66.6], ['Y', 67.8],
+  ['Z', 69.1], ['Z+1', 70.4], ['Z+2', 71.7]
+];
+
+const MODES = ['ruler', 'ring', 'screw', 'battery', 'watch', 'calib'];
+const MODE_BUTTONS = {
+  ruler: 'modeRuler', ring: 'modeRing', screw: 'modeScrew',
+  battery: 'modeBattery', watch: 'modeWatch', calib: 'modeCalib'
+};
+const MODE_PANELS = {
+  ruler: 'panelRuler', ring: 'panelRing', screw: 'panelScrew',
+  battery: 'panelBattery', watch: 'panelWatch', calib: 'panelCalib'
+};
+const DEFAULT_STATE = {
+  schemaVersion: 1,
+  pxPerMm: DEFAULT_PX_PER_MM,
+  calibrated: false,
+  calibratedAt: null,
+  unit: 'metric',
+  sound: true,
+  edgeFlush: false,
+  mode: 'ruler',
+  rulerMm: 25.0,
+  ringMm: 16.55,
+  screwId: 'M4',
+  pitchType: 'coarse',
+  batteryId: 'AA',
+  batteryVert: false,
+  watchMm: 40.0,
+  calibVert: false
+};
+
+const el = id => document.getElementById(id);
+
+function clamp(n, min, max) {
+  return Math.min(max, Math.max(min, n));
+}
+
+function loadSavedState() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return { ...DEFAULT_STATE };
+  }
+  if (!raw) return { ...DEFAULT_STATE };
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ...DEFAULT_STATE };
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { ...DEFAULT_STATE };
+  }
+  const px = Number(parsed.pxPerMm);
+  const ruler = Number(parsed.rulerMm);
+  const ring = Number(parsed.ringMm);
+  const watch = Number(parsed.watchMm);
+  return {
+    ...DEFAULT_STATE,
+    schemaVersion: 1,
+    pxPerMm: Number.isFinite(px) ? clamp(px, MIN_PX_MM, MAX_PX_MM) : DEFAULT_PX_PER_MM,
+    calibrated: parsed.calibrated === true,
+    calibratedAt: typeof parsed.calibratedAt === 'string' ? parsed.calibratedAt : null,
+    unit: parsed.unit === 'imperial' ? 'imperial' : 'metric',
+    sound: parsed.sound !== false,
+    edgeFlush: parsed.edgeFlush === true,
+    mode: MODES.includes(parsed.mode) ? parsed.mode : 'ruler',
+    rulerMm: Number.isFinite(ruler) ? clamp(ruler, 0, 220) : 25.0,
+    ringMm: Number.isFinite(ring) ? clamp(ring, 12.5, 23.5) : 16.55,
+    screwId: SCREWS.some(s => s.id === parsed.screwId) ? parsed.screwId : 'M4',
+    pitchType: parsed.pitchType === 'fine' ? 'fine' : 'coarse',
+    batteryId: BATTERIES.some(b => b.id === parsed.batteryId) ? parsed.batteryId : 'AA',
+    batteryVert: parsed.batteryVert === true,
+    watchMm: Number.isFinite(watch) ? clamp(watch, 24, 50) : 40.0,
+    calibVert: parsed.calibVert === true
+  };
+}
+
+function persistState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      schemaVersion: 1,
+      pxPerMm: Number(state.pxPerMm.toFixed(5)),
+      calibrated: state.calibrated,
+      calibratedAt: state.calibratedAt,
+      unit: state.unit,
+      sound: state.sound,
+      edgeFlush: state.edgeFlush,
+      mode: state.mode === 'calib' ? 'ruler' : state.mode,
+      rulerMm: Number(state.rulerMm.toFixed(3)),
+      ringMm: Number(state.ringMm.toFixed(3)),
+      screwId: state.screwId,
+      pitchType: state.pitchType,
+      batteryId: state.batteryId,
+      batteryVert: state.batteryVert,
+      watchMm: Number(state.watchMm.toFixed(2)),
+      calibVert: state.calibVert
+    }));
+  } catch {
+    // Ignore storage quota or private-mode failures without breaking UI.
+  }
+}
+
+function clearSavedState() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(LANG_STORAGE_KEY);
+  } catch {
+    // Ignore blocked browser storage.
+  }
+}
+
+function createSvg(tag, attrs = {}, text = null) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+  }
+  if (text !== null) node.textContent = String(text);
+  return node;
+}
+
+// ---------- State & Language ----------
+const state = loadSavedState();
+const frozen = { ruler: false, ring: false, watch: false };
+let calibDraftPxPerMm = state.pxPerMm;
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try {
+  choice ||= matchLanguage(localStorage.getItem(LANG_STORAGE_KEY));
+} catch {}
+
+// Exposed so site.js avoids reloading while a measurement is frozen.
+window.__screenRulerBusy = () => frozen.ruler || frozen.ring || frozen.watch || state.mode === 'calib';
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function t(key) {
+  const lang = currentLang();
+  return (messages[lang] && messages[lang][key]) || messages.en[key] || key;
+}
+
+// ---------- Web Audio Mechanical Ratchet Click ----------
+let audioCtx = null;
+let lastDetent = null;
+let toastTimer = null;
+
+function ensureAudio() {
+  if (!state.sound) return null;
+  const Ctor = window.AudioContext || window.webkitAudioContext;
+  if (!Ctor) return null;
+  if (!audioCtx) {
+    try { audioCtx = new Ctor(); } catch { return null; }
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playTick(major = false) {
+  if (!state.sound) return;
+  const ctx = ensureAudio();
+  if (!ctx || ctx.state !== 'running') return;
+  const now = ctx.currentTime;
+  try {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    const f0 = major ? 1280 : 2150;
+    osc.frequency.setValueAtTime(f0, now);
+    osc.frequency.exponentialRampToValueAtTime(major ? 420 : 680, now + 0.016);
+    gain.gain.setValueAtTime(major ? 0.095 : 0.055, now);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + (major ? 0.024 : 0.016));
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.028);
+  } catch {
+    // Audio failures never disrupt measurement.
+  }
+}
+
+function suspendAudio() {
+  if (audioCtx && audioCtx.state === 'running') {
+    audioCtx.suspend().catch(() => {});
+  }
+}
+
+function closeAudio() {
+  if (audioCtx) {
+    try { audioCtx.close().catch(() => {}); } catch {}
+    audioCtx = null;
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') suspendAudio();
+});
+window.addEventListener('pagehide', closeAudio);
+
+function tickOnStep(key, detent, major = false) {
+  const token = key + ':' + detent;
+  if (lastDetent === token) return;
+  lastDetent = token;
+  playTick(major);
+}
+
+// ---------- Formatting Helpers ----------
+function gcd(a, b) {
+  let x = Math.abs(a), y = Math.abs(b);
+  while (y) { const tmp = x % y; x = y; y = tmp; }
+  return x || 1;
+}
+
+function formatInchFraction16(mm) {
+  const inches = mm / 25.4;
+  const total16 = Math.round(inches * 16);
+  const whole = Math.floor(total16 / 16);
+  const rem = total16 % 16;
+  if (rem === 0) return whole + '"';
+  const d = gcd(rem, 16);
+  const frac = (rem / d) + '/' + (16 / d);
+  return (whole > 0 ? whole + ' ' : '') + frac + '"';
+}
+
+function ringLookup(diaMm) {
+  const circ = Math.PI * diaMm;
+  const eu = Math.round(circ);
+  const usNum = (diaMm - 11.63) / 0.8128;
+  const usRounded = Math.round(usNum * 4) / 4;
+  const usText = usRounded > 0 ? (Number.isInteger(usRounded) ? usRounded.toFixed(1) : usRounded.toString()) : '—';
+  // JIS / TW standard ring size: #1 ≈ 13.0 mm, +1 size ≈ +0.333 mm
+  const twNum = Math.round(1 + (diaMm - 13.0) * 3);
+  const twText = twNum >= 1 ? '#' + twNum : '—';
+  let ukLabel = '—';
+  let best = Infinity;
+  for (const [label, c] of UK_SIZES) {
+    const diff = Math.abs(circ - c);
+    if (diff < best) { best = diff; ukLabel = label; }
+    const halfDiff = Math.abs(circ - (c + 0.625));
+    if (halfDiff < best && label !== 'Z+2') { best = halfDiff; ukLabel = label + ' 1/2'; }
+  }
+  return { circ, eu, usText, twText, ukLabel };
+}
+
+function estimatedStrapWidth(caseMm) {
+  if (caseMm <= 30) return 14;
+  if (caseMm <= 34.5) return 16;
+  if (caseMm <= 38.5) return 18;
+  if (caseMm <= 41.5) return 20;
+  if (caseMm <= 44.5) return 22;
+  return 24;
+}
+
+// Safe rich-text paragraph (**bold** only) with zero innerHTML risk.
+function renderBoldParagraph(node, text) {
+  node.replaceChildren();
+  const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
+  for (const part of parts) {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      const strong = document.createElement('strong');
+      strong.textContent = part.slice(2, -2);
+      node.append(strong);
+    } else if (part) {
+      node.append(document.createTextNode(part));
+    }
+  }
+}
+
+function showToast(text) {
+  const toast = el('toast');
+  toast.textContent = text;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 1800);
+}
+
+// ---------- Dynamic Chips Setup ----------
+function buildStaticChips() {
+  const screwBox = el('screwChips');
+  screwBox.replaceChildren();
+  for (const s of SCREWS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip-btn';
+    btn.dataset.screw = s.id;
+    btn.textContent = s.id;
+    btn.onclick = () => {
+      state.screwId = s.id;
+      playTick(true);
+      persistState();
+      renderScrew();
+    };
+    screwBox.append(btn);
+  }
+
+  const batBox = el('batteryChips');
+  batBox.replaceChildren();
+  for (const b of BATTERIES) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip-btn';
+    btn.dataset.battery = b.id;
+    btn.textContent = b.id;
+    btn.onclick = () => {
+      state.batteryId = b.id;
+      playTick(true);
+      persistState();
+      renderBattery();
+    };
+    batBox.append(btn);
+  }
+
+  const watchBox = el('watchChips');
+  watchBox.replaceChildren();
+  for (const d of WATCH_PRESETS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip-btn';
+    btn.dataset.watch = String(d);
+    btn.textContent = d + ' mm';
+    btn.onclick = () => {
+      if (frozen.watch) return;
+      state.watchMm = d;
+      playTick(true);
+      persistState();
+      renderWatch();
+    };
+    watchBox.append(btn);
+  }
+}
+
+// ---------- Rendering: Ruler ----------
+function rulerMetrics() {
+  const svg = el('rulerSvg');
+  const width = Math.max(300, Math.round(svg.parentElement?.clientWidth || 640));
+  const height = 212;
+  const zeroX = state.edgeFlush ? 4 : 18;
+  const usablePx = Math.max(100, width - zeroX - 16);
+  const maxMm = Math.floor((usablePx / state.pxPerMm) * 2) / 2;
+  return { width, height, zeroX, usablePx, maxMm };
+}
+
+function renderRuler() {
+  const svg = el('rulerSvg');
+  const { width, height, zeroX, maxMm } = rulerMetrics();
+  if (state.rulerMm > maxMm) state.rulerMm = Math.max(0, maxMm);
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('width', String(width));
+  svg.setAttribute('height', String(height));
+  svg.setAttribute('aria-label', t('rulerAria'));
+  svg.replaceChildren();
+
+  const px = state.pxPerMm;
+  const cursorX = zeroX + state.rulerMm * px;
+
+  // Shaded span fill from 0 to cursor for instant visual comparison
+  if (cursorX > zeroX) {
+    svg.append(createSvg('rect', {
+      x: zeroX, y: 0, width: Math.max(0, cursorX - zeroX), height: height - 30,
+      fill: 'rgba(180, 76, 46, 0.08)'
+    }));
+  }
+
+  // Zero datum bar
+  svg.append(createSvg('line', {
+    x1: zeroX, y1: 0, x2: zeroX, y2: height - 30,
+    stroke: '#1e2421', 'stroke-width': 2
+  }));
+
+  // Top precision etched scale
+  if (state.unit === 'metric') {
+    const wholeMm = Math.floor(maxMm);
+    for (let mm = 0; mm <= wholeMm; mm++) {
+      const x = zeroX + mm * px;
+      const isCm = mm % 10 === 0;
+      const is5 = mm % 5 === 0;
+      const tickTop = isCm ? 38 : is5 ? 26 : 16;
+      svg.append(createSvg('line', {
+        x1: x, y1: 0, x2: x, y2: tickTop,
+        stroke: '#1e2421', 'stroke-width': isCm ? 1.5 : is5 ? 1.15 : 0.85,
+        'stroke-opacity': isCm ? 0.95 : is5 ? 0.82 : 0.62
+      }));
+      // Mirror subtle bottom edge ticks (cm & 5 mm) for placing objects at bottom
+      if (is5) {
+        const bLen = isCm ? 18 : 11;
+        svg.append(createSvg('line', {
+          x1: x, y1: height - 30 - bLen, x2: x, y2: height - 30,
+          stroke: '#1e2421', 'stroke-width': isCm ? 1.3 : 0.9, 'stroke-opacity': 0.5
+        }));
+      }
+      if (isCm) {
+        const label = String(mm / 10);
+        const lx = mm === 0 ? x + 5 : x;
+        svg.append(createSvg('text', {
+          x: lx, y: 55, 'text-anchor': mm === 0 ? 'start' : 'middle',
+          fill: '#1e2421', 'font-size': 13, 'font-weight': 700,
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+        }, label));
+      }
+    }
+    svg.append(createSvg('text', {
+      x: width - 10, y: 55, 'text-anchor': 'end',
+      fill: '#4c5550', 'font-size': 11, 'font-weight': 700,
+      'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+    }, 'cm'));
+  } else {
+    const pxPerIn = px * 25.4;
+    const max16 = Math.floor(maxMm / 25.4 * 16);
+    for (let i = 0; i <= max16; i++) {
+      const x = zeroX + (i / 16) * pxPerIn;
+      const isIn = i % 16 === 0;
+      const isHalf = i % 8 === 0;
+      const isQtr = i % 4 === 0;
+      const isEighth = i % 2 === 0;
+      const len = isIn ? 42 : isHalf ? 32 : isQtr ? 24 : isEighth ? 18 : 12;
+      svg.append(createSvg('line', {
+        x1: x, y1: 0, x2: x, y2: len,
+        stroke: '#1e2421',
+        'stroke-width': isIn ? 1.6 : isHalf ? 1.25 : isQtr ? 1.05 : 0.8,
+        'stroke-opacity': isIn ? 0.96 : isHalf ? 0.88 : isQtr ? 0.78 : 0.58
+      }));
+      if (isIn) {
+        svg.append(createSvg('text', {
+          x: i === 0 ? x + 5 : x, y: 59, 'text-anchor': i === 0 ? 'start' : 'middle',
+          fill: '#1e2421', 'font-size': 13, 'font-weight': 700,
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+        }, String(i / 16)));
+      } else if (isHalf && pxPerIn > 70) {
+        svg.append(createSvg('text', {
+          x, y: 46, 'text-anchor': 'middle',
+          fill: '#4c5550', 'font-size': 10, 'font-weight': 600,
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+        }, '1/2'));
+      } else if (isQtr && pxPerIn > 120) {
+        svg.append(createSvg('text', {
+          x, y: 38, 'text-anchor': 'middle',
+          fill: '#4c5550', 'font-size': 9, 'font-weight': 600,
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+        }, (i % 16 === 4 ? '1/4' : '3/4')));
+      }
+      if (isQtr) {
+        svg.append(createSvg('line', {
+          x1: x, y1: height - 30 - (isIn ? 18 : 11), x2: x, y2: height - 30,
+          stroke: '#1e2421', 'stroke-width': isIn ? 1.3 : 0.9, 'stroke-opacity': 0.5
+        }));
+      }
+    }
+    svg.append(createSvg('text', {
+      x: width - 10, y: 59, 'text-anchor': 'end',
+      fill: '#4c5550', 'font-size': 11, 'font-weight': 700,
+      'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+    }, 'in'));
+  }
+
+  // Span dimension arrow in lower band
+  const dimY = 122;
+  if (cursorX - zeroX > 18) {
+    svg.append(createSvg('line', {
+      x1: zeroX, y1: dimY, x2: cursorX, y2: dimY,
+      stroke: '#b44c2e', 'stroke-width': 1.5
+    }));
+    svg.append(createSvg('path', {
+      d: `M ${zeroX + 6} ${dimY - 4} L ${zeroX} ${dimY} L ${zeroX + 6} ${dimY + 4}`,
+      fill: 'none', stroke: '#b44c2e', 'stroke-width': 1.5
+    }));
+    svg.append(createSvg('path', {
+      d: `M ${cursorX - 6} ${dimY - 4} L ${cursorX} ${dimY} L ${cursorX - 6} ${dimY + 4}`,
+      fill: 'none', stroke: '#b44c2e', 'stroke-width': 1.5
+    }));
+  }
+
+  // Subtle etched center watermark reading inside span or next to cursor
+  const spanLabel = state.unit === 'metric'
+    ? state.rulerMm.toFixed(1) + ' mm'
+    : formatInchFraction16(state.rulerMm);
+  const labelSideRight = cursorX < width - 92;
+  svg.append(createSvg('text', {
+    x: labelSideRight ? cursorX + 10 : cursorX - 10,
+    y: 102,
+    'text-anchor': labelSideRight ? 'start' : 'end',
+    fill: '#923a20',
+    'font-size': 13,
+    'font-weight': 700,
+    'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+  }, spanLabel));
+
+  // Bottom engraved track bar & thumb grip tab
+  svg.append(createSvg('rect', {
+    x: 0, y: height - 30, width, height: 30,
+    fill: 'rgba(30, 36, 33, 0.08)'
+  }));
+  svg.append(createSvg('line', {
+    x1: 0, y1: height - 30, x2: width, y2: height - 30,
+    stroke: 'rgba(30, 36, 33, 0.2)', 'stroke-width': 1
+  }));
+
+  // Hairline vermilion vernier cursor
+  svg.append(createSvg('line', {
+    x1: cursorX, y1: 0, x2: cursorX, y2: height,
+    stroke: '#b44c2e', 'stroke-width': 2
+  }));
+  // Machined thumb handle diamond/tab on bottom rail
+  const tabW = 36;
+  const tabX = clamp(cursorX - tabW / 2, 2, width - tabW - 2);
+  svg.append(createSvg('rect', {
+    x: tabX, y: height - 26, width: tabW, height: 22, rx: 5,
+    fill: frozen.ruler ? '#4c5550' : '#b44c2e'
+  }));
+  for (const offset of [-5, 0, 5]) {
+    svg.append(createSvg('line', {
+      x1: tabX + tabW / 2 + offset, y1: height - 20,
+      x2: tabX + tabW / 2 + offset, y2: height - 10,
+      stroke: '#f7f6f2', 'stroke-width': 1.5, 'stroke-linecap': 'round'
+    }));
+  }
+
+  // Update readouts
+  const mm = state.rulerMm;
+  const cm = mm / 10;
+  const inches = mm / 25.4;
+  if (state.unit === 'metric') {
+    el('rulerPrimary').textContent = mm.toFixed(1) + ' mm';
+    el('rulerSecondary').textContent = cm.toFixed(2) + ' cm';
+    el('rulerTertiary').textContent = `${formatInchFraction16(mm)} (${inches.toFixed(3)} in)`;
+  } else {
+    el('rulerPrimary').textContent = formatInchFraction16(mm);
+    el('rulerSecondary').textContent = inches.toFixed(3) + ' in';
+    el('rulerTertiary').textContent = `${mm.toFixed(1)} mm (${cm.toFixed(2)} cm)`;
+  }
+
+  el('unitMetric').classList.toggle('is-active', state.unit === 'metric');
+  el('unitMetric').setAttribute('aria-pressed', String(state.unit === 'metric'));
+  el('unitImperial').classList.toggle('is-active', state.unit === 'imperial');
+  el('unitImperial').setAttribute('aria-pressed', String(state.unit === 'imperial'));
+
+  el('edgeOffsetBtn').classList.toggle('is-active', state.edgeFlush);
+  el('edgeOffsetBtn').setAttribute('aria-pressed', String(state.edgeFlush));
+  el('edgeOffsetBtn').textContent = t(state.edgeFlush ? 'edgeFlushBtn' : 'edgeInsetBtn');
+
+  el('rulerStage').classList.toggle('is-frozen', frozen.ruler);
+  el('rulerFrozenTag').hidden = !frozen.ruler;
+  el('rulerFreeze').classList.toggle('is-frozen', frozen.ruler);
+  el('rulerFreeze').setAttribute('aria-pressed', String(frozen.ruler));
+  el('rulerFreezeLabel').textContent = t(frozen.ruler ? 'unfreeze' : 'freeze');
+
+  el('soundToggle').classList.toggle('is-on', state.sound);
+  el('soundToggle').setAttribute('aria-pressed', String(state.sound));
+  el('soundToggle').setAttribute('aria-label', t(state.sound ? 'soundOnLabel' : 'soundOffLabel'));
+  el('soundWave').style.display = state.sound ? '' : 'none';
+}
+
+// ---------- Rendering: Ring Gauge ----------
+function renderRing() {
+  const svg = el('ringSvg');
+  const width = Math.max(300, Math.round(svg.parentElement?.clientWidth || 640));
+  const rPx = (state.ringMm * state.pxPerMm) / 2;
+  const height = Math.max(260, Math.ceil(rPx * 2 + 90));
+  const cx = width / 2;
+  const cy = height / 2;
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('width', String(width));
+  svg.setAttribute('height', String(height));
+  svg.setAttribute('aria-label', t('ringAria'));
+  svg.replaceChildren();
+
+  // Crosshair registration guides
+  svg.append(createSvg('line', { x1: 20, y1: cy, x2: width - 20, y2: cy, stroke: '#1e2421', 'stroke-opacity': 0.16, 'stroke-dasharray': '4 4' }));
+  svg.append(createSvg('line', { x1: cx, y1: 16, x2: cx, y2: height - 16, stroke: '#1e2421', 'stroke-opacity': 0.16, 'stroke-dasharray': '4 4' }));
+
+  // Subtle shaded ring band to help inner edge pop under metallic ring
+  svg.append(createSvg('circle', {
+    cx, cy, r: rPx + 6, fill: 'none', stroke: 'rgba(30, 36, 33, 0.08)', 'stroke-width': 12
+  }));
+  // Exact true-scale INNER diameter circle
+  svg.append(createSvg('circle', {
+    cx, cy, r: rPx, fill: 'rgba(247, 246, 242, 0.55)', stroke: frozen.ring ? '#4c5550' : '#b44c2e', 'stroke-width': 2
+  }));
+
+  // Diameter caliper line inside circle
+  svg.append(createSvg('line', { x1: cx - rPx, y1: cy, x2: cx + rPx, y2: cy, stroke: '#1e2421', 'stroke-width': 1, 'stroke-opacity': 0.6 }));
+  svg.append(createSvg('text', {
+    x: cx, y: cy - 6, 'text-anchor': 'middle', fill: '#1e2421',
+    'font-size': 12, 'font-weight': 700,
+    'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+  }, `Ø ${state.ringMm.toFixed(2)} mm`));
+
+  const info = ringLookup(state.ringMm);
+  el('ringDia').textContent = state.ringMm.toFixed(2) + ' mm';
+  el('ringCirc').textContent = info.circ.toFixed(1) + ' mm';
+  el('ringTW').textContent = info.twText;
+  el('ringUS').textContent = info.usText;
+  el('ringEU').textContent = String(info.eu);
+  el('ringUK').textContent = info.ukLabel;
+  el('ringSlider').value = String(state.ringMm);
+  el('ringSlider').disabled = frozen.ring;
+  el('ringStage').classList.toggle('is-frozen', frozen.ring);
+  el('ringFreeze').classList.toggle('is-frozen', frozen.ring);
+  el('ringFreeze').setAttribute('aria-pressed', String(frozen.ring));
+  el('ringFreezeLabel').textContent = t(frozen.ring ? 'unfreeze' : 'freeze');
+}
+
+// ---------- Rendering: Screw Diameter & Thread Pitch Comb ----------
+function renderScrew() {
+  const screw = SCREWS.find(s => s.id === state.screwId) || SCREWS[3];
+  const pitch = state.pitchType === 'fine' ? screw.fine : screw.coarse;
+  const px = state.pxPerMm;
+  const svg = el('screwSvg');
+  const width = Math.max(320, Math.round(svg.parentElement?.clientWidth || 640));
+  const height = 304;
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('width', String(width));
+  svg.setAttribute('height', String(height));
+  svg.setAttribute('aria-label', t('screwAria'));
+  svg.replaceChildren();
+
+  // Top section: M2–M10 diameter slot & circle gallery
+  svg.append(createSvg('text', {
+    x: 16, y: 22, fill: '#4c5550', 'font-size': 11, 'font-weight': 700,
+    'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+  }, 'ISO METRIC Ø (M2 – M10)'));
+
+  const totalSlotsW = SCREWS.reduce((acc, s) => acc + s.d * px, 0);
+  const gap = Math.max(10, Math.min(28, (width - 32 - totalSlotsW) / (SCREWS.length - 1)));
+  let sx = Math.max(16, (width - (totalSlotsW + gap * (SCREWS.length - 1))) / 2);
+  const baseLine = 94;
+
+  for (const s of SCREWS) {
+    const dPx = s.d * px;
+    const isSel = s.id === screw.id;
+    const slotH = 50;
+    // Vertical shank slot cutout (exact physical width = d mm)
+    svg.append(createSvg('rect', {
+      x: sx, y: baseLine - slotH, width: dPx, height: slotH,
+      fill: isSel ? 'rgba(180, 76, 46, 0.22)' : 'rgba(30, 36, 33, 0.14)',
+      stroke: isSel ? '#b44c2e' : '#1e2421',
+      'stroke-width': isSel ? 1.8 : 1
+    }));
+    // Circle footprint centered below slot with generous breathing room
+    svg.append(createSvg('circle', {
+      cx: sx + dPx / 2, cy: 129, r: dPx / 2,
+      fill: isSel ? '#b44c2e' : 'rgba(30, 36, 33, 0.2)',
+      stroke: isSel ? '#923a20' : '#1e2421',
+      'stroke-width': 1
+    }));
+    svg.append(createSvg('text', {
+      x: sx + dPx / 2, y: 168, 'text-anchor': 'middle',
+      fill: isSel ? '#923a20' : '#1e2421',
+      'font-size': isSel ? 12 : 10, 'font-weight': 700,
+      'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+    }, s.id));
+    sx += dPx + gap;
+  }
+
+  // Divider line
+  svg.append(createSvg('line', { x1: 16, y1: 186, x2: width - 16, y2: 186, stroke: 'rgba(30, 36, 33, 0.18)', 'stroke-width': 1 }));
+
+  // Lower section: True-scale ISO 60° sawtooth thread pitch comb
+  const combX = 20;
+  const combW = width - 40;
+  const combY = 226;
+  svg.append(createSvg('text', {
+    x: combX, y: 208, fill: '#4c5550', 'font-size': 11, 'font-weight': 700,
+    'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+  }, `${screw.id} · P = ${pitch.toFixed(2)} mm (${t(state.pitchType === 'fine' ? 'pitchFine' : 'pitchCoarse')})`));
+
+  const pitchPx = pitch * px;
+  const toothH = clamp(pitchPx * 0.866, 8, 22);
+  const count = Math.floor(combW / pitchPx);
+  let dPath = `M ${combX} ${combY + toothH + 28} L ${combX} ${combY + toothH}`;
+  for (let i = 0; i < count; i++) {
+    const x0 = combX + i * pitchPx;
+    dPath += ` L ${x0 + pitchPx * 0.5} ${combY} L ${x0 + pitchPx} ${combY + toothH}`;
+  }
+  const endX = combX + count * pitchPx;
+  dPath += ` L ${endX} ${combY + toothH + 28} Z`;
+  svg.append(createSvg('path', {
+    d: dPath, fill: 'rgba(30, 36, 33, 0.14)', stroke: '#b44c2e', 'stroke-width': 1.4
+  }));
+
+  // 10-thread span callout (10P)
+  const span10Px = Math.min(10 * pitchPx, count * pitchPx);
+  if (count >= 10) {
+    const yCall = combY + toothH + 44;
+    svg.append(createSvg('line', { x1: combX, y1: yCall, x2: combX + span10Px, y2: yCall, stroke: '#1e2421', 'stroke-width': 1.4 }));
+    svg.append(createSvg('line', { x1: combX, y1: yCall - 6, x2: combX, y2: yCall + 6, stroke: '#1e2421', 'stroke-width': 1.4 }));
+    svg.append(createSvg('line', { x1: combX + span10Px, y1: yCall - 6, x2: combX + span10Px, y2: yCall + 6, stroke: '#1e2421', 'stroke-width': 1.4 }));
+    svg.append(createSvg('text', {
+      x: combX + span10Px + 8, y: yCall + 4, fill: '#1e2421', 'font-size': 11, 'font-weight': 700,
+      'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+    }, `10P = ${(pitch * 10).toFixed(1)} mm`));
+  }
+
+  for (const btn of el('screwChips').querySelectorAll('button')) {
+    const active = btn.dataset.screw === screw.id;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  el('pitchCoarse').classList.toggle('is-active', state.pitchType === 'coarse');
+  el('pitchCoarse').setAttribute('aria-pressed', String(state.pitchType === 'coarse'));
+  el('pitchFine').classList.toggle('is-active', state.pitchType === 'fine');
+  el('pitchFine').setAttribute('aria-pressed', String(state.pitchType === 'fine'));
+
+  el('screwTitle').textContent = screw.id;
+  el('screwDia').textContent = screw.d.toFixed(1) + ' mm';
+  el('screwPitch').textContent = pitch.toFixed(2) + ' mm';
+  el('screwSpan10').textContent = (pitch * 10).toFixed(1) + ' mm';
+  el('screwHex').textContent = screw.hex;
+}
+
+// ---------- Rendering: Batteries ----------
+function renderBattery() {
+  const b = BATTERIES.find(x => x.id === state.batteryId) || BATTERIES[0];
+  const px = state.pxPerMm;
+  const svg = el('batterySvg');
+  const width = Math.max(300, Math.round(svg.parentElement?.clientWidth || 640));
+  const cy = 132;
+  const extraH = b.kind === 'coin' ? 92 : 0;
+  let bodyH = 260;
+
+  if (b.kind === 'cyl' && state.batteryVert) {
+    bodyH = Math.max(280, Math.ceil(b.l * px + 76));
+  } else if (b.kind === 'rect' && state.batteryVert) {
+    bodyH = Math.max(260, Math.ceil(b.l * px + 76));
+  } else if (b.kind === 'cyl') {
+    bodyH = Math.max(220, Math.ceil(b.d * px + 130));
+  } else if (b.kind === 'rect') {
+    bodyH = Math.max(240, Math.ceil(b.w * px + 130));
+  } else {
+    bodyH = Math.max(210, Math.ceil(b.d * px + 96)) + extraH;
+  }
+
+  svg.setAttribute('viewBox', `0 0 ${width} ${bodyH}`);
+  svg.setAttribute('width', String(width));
+  svg.setAttribute('height', String(bodyH));
+  svg.setAttribute('aria-label', t('batteryAria'));
+  svg.replaceChildren();
+
+  const cx = width / 2;
+  const midY = b.kind === 'coin' ? (bodyH - extraH) / 2 : bodyH / 2;
+
+  if (b.kind === 'cyl') {
+    const bw = (state.batteryVert ? b.d : b.l) * px;
+    const bh = (state.batteryVert ? b.l : b.d) * px;
+    const x0 = cx - bw / 2;
+    const y0 = midY - bh / 2;
+    // Main cylinder body outline
+    svg.append(createSvg('rect', {
+      x: x0, y: y0, width: bw, height: bh, rx: Math.min(8, Math.min(bw, bh) * 0.1),
+      fill: 'rgba(247, 246, 242, 0.55)', stroke: '#b44c2e', 'stroke-width': 2, 'stroke-dasharray': '6 4'
+    }));
+    // Positive terminal nib indicator
+    if (!state.batteryVert) {
+      const nibH = Math.max(8, bh * 0.34);
+      svg.append(createSvg('rect', {
+        x: x0 + bw, y: midY - nibH / 2, width: 5, height: nibH, rx: 1.5, fill: '#b44c2e'
+      }));
+      svg.append(createSvg('text', {
+        x: x0 + bw - 14, y: midY + 5, 'text-anchor': 'end', fill: '#923a20',
+        'font-size': 16, 'font-weight': 700, 'font-family': 'ui-monospace, monospace'
+      }, '+'));
+      svg.append(createSvg('text', {
+        x: x0 + 14, y: midY + 5, 'text-anchor': 'start', fill: '#4c5550',
+        'font-size': 16, 'font-weight': 700, 'font-family': 'ui-monospace, monospace'
+      }, '−'));
+    } else {
+      const nibW = Math.max(8, bw * 0.34);
+      svg.append(createSvg('rect', {
+        x: cx - nibW / 2, y: y0 - 5, width: nibW, height: 5, rx: 1.5, fill: '#b44c2e'
+      }));
+      svg.append(createSvg('text', {
+        x: cx, y: y0 + 20, 'text-anchor': 'middle', fill: '#923a20',
+        'font-size': 16, 'font-weight': 700, 'font-family': 'ui-monospace, monospace'
+      }, '+'));
+      svg.append(createSvg('text', {
+        x: cx, y: y0 + bh - 10, 'text-anchor': 'middle', fill: '#4c5550',
+        'font-size': 16, 'font-weight': 700, 'font-family': 'ui-monospace, monospace'
+      }, '−'));
+    }
+    svg.append(createSvg('text', {
+      x: cx, y: y0 + bh + 22, 'text-anchor': 'middle', fill: '#1e2421',
+      'font-size': 12, 'font-weight': 700, 'font-family': 'ui-monospace, monospace'
+    }, `${b.name}  ·  Ø${b.d} × ${b.l} mm`));
+  } else if (b.kind === 'rect') {
+    const bw = (state.batteryVert ? b.w : b.l) * px;
+    const bh = (state.batteryVert ? b.l : b.w) * px;
+    const x0 = cx - bw / 2;
+    const y0 = midY - bh / 2;
+    svg.append(createSvg('rect', {
+      x: x0, y: y0, width: bw, height: bh, rx: 6,
+      fill: 'rgba(247, 246, 242, 0.55)', stroke: '#b44c2e', 'stroke-width': 2, 'stroke-dasharray': '6 4'
+    }));
+    svg.append(createSvg('text', {
+      x: cx, y: midY + 4, 'text-anchor': 'middle', fill: '#1e2421',
+      'font-size': 12, 'font-weight': 700, 'font-family': 'ui-monospace, monospace'
+    }, `${b.w} × ${b.l} mm`));
+    svg.append(createSvg('text', {
+      x: cx, y: y0 + bh + 22, 'text-anchor': 'middle', fill: '#4c5550',
+      'font-size': 11, 'font-weight': 600, 'font-family': 'ui-monospace, monospace'
+    }, `T = ${b.t} mm`));
+  } else {
+    // Coin cell top circle + side thickness comparison bar
+    const r = (b.d * px) / 2;
+    svg.append(createSvg('circle', {
+      cx, cy: midY - 6, r,
+      fill: 'rgba(247, 246, 242, 0.55)', stroke: '#b44c2e', 'stroke-width': 2, 'stroke-dasharray': '5 3'
+    }));
+    svg.append(createSvg('text', {
+      x: cx, y: midY - 2, 'text-anchor': 'middle', fill: '#1e2421',
+      'font-size': 12, 'font-weight': 700, 'font-family': 'ui-monospace, monospace'
+    }, `Ø${b.d} mm`));
+
+    // Side-edge thickness comparison strip (2.5 vs 3.2 vs 5.0 mm)
+    const stripY = bodyH - 58;
+    svg.append(createSvg('line', { x1: 20, y1: stripY - 24, x2: width - 20, y2: stripY - 24, stroke: 'rgba(30,36,33,0.16)' }));
+    const coins = [
+      { label: '2.5 mm (2025)', t: 2.5, match: b.t === 2.5 },
+      { label: '3.2 mm (2032/1632)', t: 3.2, match: b.t === 3.2 },
+      { label: '5.0 mm (2450)', t: 5.0, match: b.t === 5.0 }
+    ];
+    const colW = (width - 40) / 3;
+    coins.forEach((c, idx) => {
+      const gx = 20 + colW * idx + colW / 2;
+      const barW = Math.min(colW - 24, 62);
+      const barH = c.t * px;
+      svg.append(createSvg('rect', {
+        x: gx - barW / 2, y: stripY + 12 - barH, width: barW, height: barH, rx: 1.5,
+        fill: c.match ? '#b44c2e' : 'rgba(30, 36, 33, 0.28)'
+      }));
+      svg.append(createSvg('text', {
+        x: gx, y: stripY + 29, 'text-anchor': 'middle',
+        fill: c.match ? '#923a20' : '#4c5550', 'font-size': 10, 'font-weight': 700,
+        'font-family': 'ui-monospace, monospace'
+      }, c.label));
+    });
+  }
+
+  for (const btn of el('batteryChips').querySelectorAll('button')) {
+    const active = btn.dataset.battery === b.id;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  el('batteryOrient').disabled = b.kind === 'coin';
+  el('batteryOrient').setAttribute('aria-pressed', String(state.batteryVert));
+
+  el('batName').textContent = b.name;
+  el('batDims').textContent = b.kind === 'cyl'
+    ? `Ø${b.d} × ${b.l} mm`
+    : b.kind === 'coin'
+      ? `Ø${b.d} × ${b.t} mm`
+      : `${b.w} × ${b.l} × ${b.t} mm`;
+  el('batVolt').textContent = b.volt;
+  el('batNotes').textContent = t(b.noteKey);
+}
+
+// ---------- Rendering: Watch Case Diameter & Strap Gauge ----------
+function renderWatch() {
+  const svg = el('watchSvg');
+  const px = state.pxPerMm;
+  const width = Math.max(300, Math.round(svg.parentElement?.clientWidth || 640));
+  const rPx = (state.watchMm * px) / 2;
+  const lugMm = state.watchMm * 1.18;
+  const lugHalfPx = (lugMm * px) / 2;
+  const strapMm = estimatedStrapWidth(state.watchMm);
+  const height = Math.max(300, Math.ceil(Math.max(rPx * 2, lugHalfPx * 2) + 128));
+  const cx = width / 2;
+  const cy = (height - 64) / 2;
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('width', String(width));
+  svg.setAttribute('height', String(height));
+  svg.setAttribute('aria-label', t('watchAria'));
+  svg.replaceChildren();
+
+  // Subtle lug-to-lug bracket
+  const lugW = strapMm * px;
+  svg.append(createSvg('rect', {
+    x: cx - lugW / 2, y: cy - lugHalfPx, width: lugW, height: lugHalfPx * 2, rx: 4,
+    fill: 'rgba(30, 36, 33, 0.06)', stroke: '#1e2421', 'stroke-opacity': 0.28, 'stroke-dasharray': '4 3'
+  }));
+  // Subtle crown stub on right (for reference only; diameter excludes crown)
+  svg.append(createSvg('rect', {
+    x: cx + rPx, y: cy - 6, width: 6, height: 12, rx: 2,
+    fill: 'rgba(30, 36, 33, 0.25)'
+  }));
+  // True-scale bezel circle
+  svg.append(createSvg('circle', {
+    cx, cy, r: rPx,
+    fill: 'rgba(247, 246, 242, 0.65)', stroke: frozen.watch ? '#4c5550' : '#b44c2e', 'stroke-width': 2.2
+  }));
+  // Subtle inner dial ring and 12/3/6/9 indices
+  svg.append(createSvg('circle', {
+    cx, cy, r: Math.max(10, rPx - 6),
+    fill: 'none', stroke: '#1e2421', 'stroke-opacity': 0.24, 'stroke-width': 1
+  }));
+  for (let a = 0; a < 4; a++) {
+    const rad = (a * Math.PI) / 2;
+    const rOut = Math.max(10, rPx - 6);
+    const rIn = Math.max(6, rPx - 14);
+    svg.append(createSvg('line', {
+      x1: cx + Math.cos(rad) * rIn, y1: cy + Math.sin(rad) * rIn,
+      x2: cx + Math.cos(rad) * rOut, y2: cy + Math.sin(rad) * rOut,
+      stroke: '#1e2421', 'stroke-width': 1.6, 'stroke-opacity': 0.7
+    }));
+  }
+  svg.append(createSvg('text', {
+    x: cx, y: cy + 5, 'text-anchor': 'middle', fill: '#1e2421',
+    'font-size': 13, 'font-weight': 700, 'font-family': 'ui-monospace, monospace'
+  }, `Ø ${state.watchMm.toFixed(1)} mm`));
+
+  // Lower strap-width tick gauge (16 / 18 / 20 / 22 / 24 mm)
+  const gy = height - 40;
+  svg.append(createSvg('line', { x1: 20, y1: gy - 18, x2: width - 20, y2: gy - 18, stroke: 'rgba(30,36,33,0.16)' }));
+  const strapWidths = [16, 18, 20, 22, 24];
+  const gStart = Math.max(24, cx - (24 * px) / 2);
+  svg.append(createSvg('line', { x1: gStart, y1: gy, x2: gStart + 24 * px, y2: gy, stroke: '#1e2421', 'stroke-width': 1.6 }));
+  svg.append(createSvg('line', { x1: gStart, y1: gy - 10, x2: gStart, y2: gy + 10, stroke: '#1e2421', 'stroke-width': 1.8 }));
+  for (const wMm of strapWidths) {
+    const tx = gStart + wMm * px;
+    const isHit = wMm === strapMm;
+    svg.append(createSvg('line', {
+      x1: tx, y1: gy - (isHit ? 12 : 7), x2: tx, y2: gy + (isHit ? 12 : 7),
+      stroke: isHit ? '#b44c2e' : '#1e2421', 'stroke-width': isHit ? 2 : 1.1
+    }));
+    svg.append(createSvg('text', {
+      x: tx, y: gy + 26, 'text-anchor': 'middle',
+      fill: isHit ? '#923a20' : '#4c5550', 'font-size': 10, 'font-weight': 700,
+      'font-family': 'ui-monospace, monospace'
+    }, String(wMm)));
+  }
+
+  for (const btn of el('watchChips').querySelectorAll('button')) {
+    const active = Number(btn.dataset.watch) === state.watchMm;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  el('watchDia').textContent = state.watchMm.toFixed(1) + ' mm';
+  el('watchLug').textContent = lugMm.toFixed(1) + ' mm';
+  el('watchStrap').textContent = strapMm + ' mm';
+  el('watchSlider').value = String(state.watchMm);
+  el('watchSlider').disabled = frozen.watch;
+  el('watchStage').classList.toggle('is-frozen', frozen.watch);
+  el('watchFreeze').classList.toggle('is-frozen', frozen.watch);
+  el('watchFreeze').setAttribute('aria-pressed', String(frozen.watch));
+  el('watchFreezeLabel').textContent = t(frozen.watch ? 'unfreeze' : 'freeze');
+}
+
+// ---------- Rendering: Screen Calibration (ISO/IEC 7810 ID-1) ----------
+function renderCalib() {
+  const svg = el('calibSvg');
+  const px = calibDraftPxPerMm;
+  const cwMm = state.calibVert ? CARD_H_MM : CARD_W_MM;
+  const chMm = state.calibVert ? CARD_W_MM : CARD_H_MM;
+  const width = Math.max(300, Math.round(svg.parentElement?.clientWidth || 640));
+  const cw = cwMm * px;
+  const ch = chMm * px;
+  const x0 = 20;
+  const y0 = 20;
+  const svgW = Math.max(width, Math.ceil(x0 + cw + 34));
+  const svgH = Math.max(270, Math.ceil(y0 + ch + 38));
+
+  svg.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
+  svg.setAttribute('width', String(svgW));
+  svg.setAttribute('height', String(svgH));
+  svg.setAttribute('aria-label', t('calibAria'));
+  svg.replaceChildren();
+
+  // Registration origin corner lines
+  svg.append(createSvg('line', { x1: x0, y1: 6, x2: x0, y2: svgH - 6, stroke: '#1e2421', 'stroke-opacity': 0.2, 'stroke-dasharray': '3 3' }));
+  svg.append(createSvg('line', { x1: 6, y1: y0, x2: svgW - 6, y2: y0, stroke: '#1e2421', 'stroke-opacity': 0.2, 'stroke-dasharray': '3 3' }));
+
+  // Card outline matching standard ISO ID-1 (85.60 × 53.98 mm, r=3.18 mm)
+  svg.append(createSvg('rect', {
+    x: x0, y: y0, width: cw, height: ch, rx: CARD_R_MM * px,
+    fill: 'rgba(247, 246, 242, 0.72)', stroke: '#b44c2e', 'stroke-width': 2.2
+  }));
+
+  // Subtle card magnetic chip hint
+  const chipX = x0 + (state.calibVert ? cw * 0.22 : cw * 0.14);
+  const chipY = y0 + (state.calibVert ? ch * 0.14 : ch * 0.36);
+  svg.append(createSvg('rect', {
+    x: chipX, y: chipY, width: 11.5 * px, height: 9.5 * px, rx: 1.4 * px,
+    fill: 'rgba(30, 36, 33, 0.08)', stroke: '#1e2421', 'stroke-opacity': 0.3, 'stroke-width': 1
+  }));
+
+  // Dimension text inside card
+  svg.append(createSvg('text', {
+    x: x0 + cw / 2, y: y0 + ch / 2 - 4, 'text-anchor': 'middle', fill: '#1e2421',
+    'font-size': 13, 'font-weight': 700, 'font-family': 'ui-monospace, monospace'
+  }, `${cwMm.toFixed(2)} × ${chMm.toFixed(2)} mm`));
+  svg.append(createSvg('text', {
+    x: x0 + cw / 2, y: y0 + ch / 2 + 15, 'text-anchor': 'middle', fill: '#4c5550',
+    'font-size': 11, 'font-weight': 600, 'font-family': 'ui-monospace, monospace'
+  }, 'ISO/IEC 7810 ID-1'));
+
+  // Draggable corner handle at bottom-right of card
+  const hx = x0 + cw;
+  const hy = y0 + ch;
+  svg.append(createSvg('circle', {
+    id: 'calibHandle', cx: hx, cy: hy, r: 15,
+    fill: '#b44c2e', stroke: '#f7f6f2', 'stroke-width': 2.5
+  }));
+  svg.append(createSvg('path', {
+    d: `M ${hx - 5} ${hy + 2} L ${hx + 3} ${hy - 6} M ${hx - 1} ${hy + 5} L ${hx + 5} ${hy - 1}`,
+    stroke: '#f7f6f2', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'pointer-events': 'none'
+  }));
+
+  el('calibRatio').textContent = px.toFixed(2) + ' px/mm';
+  el('calibPpi').textContent = (px * 25.4).toFixed(1) + ' PPI';
+  const st = el('calibStatus');
+  st.textContent = t(state.calibrated ? 'calibDone' : 'calibDefault');
+  st.classList.toggle('is-ok', state.calibrated);
+  el('calibSlider').value = px.toFixed(2);
+  el('calibOrient').setAttribute('aria-pressed', String(state.calibVert));
+}
+
+// ---------- Master Render ----------
+function updateCalibIndicators() {
+  el('calibBanner').hidden = state.calibrated;
+  el('calibDot').classList.toggle('is-calibrated', state.calibrated);
+}
+
+function renderActiveMode() {
+  updateCalibIndicators();
+  for (const m of MODES) {
+    const active = state.mode === m;
+    el(MODE_PANELS[m]).hidden = !active;
+    const btn = el(MODE_BUTTONS[m]);
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  if (state.mode === 'ruler') renderRuler();
+  else if (state.mode === 'ring') renderRing();
+  else if (state.mode === 'screw') renderScrew();
+  else if (state.mode === 'battery') renderBattery();
+  else if (state.mode === 'watch') renderWatch();
+  else if (state.mode === 'calib') {
+    calibDraftPxPerMm = state.pxPerMm;
+    renderCalib();
+  }
+}
+
+function switchMode(next) {
+  if (!MODES.includes(next)) return;
+  state.mode = next;
+  if (next === 'calib') calibDraftPxPerMm = state.pxPerMm;
+  playTick(true);
+  persistState();
+  renderActiveMode();
+}
+
+// ---------- Translation ----------
+const language = el('language');
+language.add(new Option('', 'auto'));
+for (const [code, dict] of Object.entries(messages)) {
+  language.add(new Option(dict.name, code));
+}
+
+function translate() {
+  const code = currentLang();
+  const dict = messages[code] || messages.en;
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = dict.appTitle;
+  el('appTitle').textContent = dict.appTitle;
+  language.options[0].textContent = dict.auto;
+  language.value = choice || 'auto';
+
+  for (const id of ['language', 'help', 'close', 'openCalib']) {
+    el(id).setAttribute('aria-label', dict[id]);
+  }
+  for (const node of document.querySelectorAll('[data-aria-text]')) {
+    node.setAttribute('aria-label', dict[node.dataset.ariaText]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const k = node.dataset.text;
+    if (k.startsWith('help')) renderBoldParagraph(node, dict[k]);
+    else node.textContent = dict[k];
+  }
+  el('prefSound').checked = state.sound;
+  el('prefUnit').value = state.unit;
+  renderActiveMode();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(LANG_STORAGE_KEY, choice);
+    else localStorage.removeItem(LANG_STORAGE_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
+
+// ---------- Pointer Drag Handlers ----------
+function setupDrag(svgId, onMove, isBlocked) {
+  const svg = el(svgId);
+  let dragging = false;
+  let activePointerId = null;
+
+  svg.addEventListener('pointerdown', e => {
+    if (isBlocked()) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    dragging = true;
+    activePointerId = e.pointerId;
+    ensureAudio();
+    try { svg.setPointerCapture(e.pointerId); } catch {}
+    onMove(e, svg);
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!dragging || e.pointerId !== activePointerId) return;
+    onMove(e, svg);
+  });
+  const end = e => {
+    if (e.pointerId !== activePointerId) return;
+    dragging = false;
+    activePointerId = null;
+    persistState();
+  };
+  svg.addEventListener('pointerup', end);
+  svg.addEventListener('pointercancel', end);
+}
+
+setupDrag('rulerSvg', (e, svg) => {
+  const rect = svg.getBoundingClientRect();
+  const { width, zeroX, maxMm } = rulerMetrics();
+  const xSvg = ((e.clientX - rect.left) / Math.max(1, rect.width)) * width;
+  const rawMm = clamp((xSvg - zeroX) / state.pxPerMm, 0, maxMm);
+  state.rulerMm = state.unit === 'metric'
+    ? Math.round(rawMm * 2) / 2
+    : Math.round((rawMm / 25.4) * 32) / 32 * 25.4;
+  const detent = state.unit === 'metric' ? Math.floor(state.rulerMm) : Math.floor((state.rulerMm / 25.4) * 16);
+  const major = state.unit === 'metric' ? detent % 5 === 0 : detent % 4 === 0;
+  tickOnStep('ruler', detent, major);
+  renderRuler();
+}, () => frozen.ruler);
+
+setupDrag('ringSvg', (e, svg) => {
+  const rect = svg.getBoundingClientRect();
+  const vb = svg.viewBox.baseVal;
+  const px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * vb.width;
+  const py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * vb.height;
+  const r = Math.hypot(px - vb.width / 2, py - vb.height / 2);
+  const mm = clamp((r * 2) / state.pxPerMm, 12.5, 23.5);
+  state.ringMm = Math.round(mm * 20) / 20;
+  tickOnStep('ring', Math.round(state.ringMm * 2), Math.round(state.ringMm * 2) % 2 === 0);
+  renderRing();
+}, () => frozen.ring);
+
+setupDrag('watchSvg', (e, svg) => {
+  const rect = svg.getBoundingClientRect();
+  const vb = svg.viewBox.baseVal;
+  const px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * vb.width;
+  const py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * vb.height;
+  const cy = (vb.height - 64) / 2;
+  const r = Math.hypot(px - vb.width / 2, py - cy);
+  const mm = clamp((r * 2) / state.pxPerMm, 24, 50);
+  state.watchMm = Math.round(mm * 2) / 2;
+  tickOnStep('watch', Math.round(state.watchMm), Math.round(state.watchMm) % 2 === 0);
+  renderWatch();
+}, () => frozen.watch);
+
+setupDrag('calibSvg', (e, svg) => {
+  const rect = svg.getBoundingClientRect();
+  const vb = svg.viewBox.baseVal;
+  const px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * vb.width;
+  const py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * vb.height;
+  const cwMm = state.calibVert ? CARD_H_MM : CARD_W_MM;
+  const chMm = state.calibVert ? CARD_W_MM : CARD_H_MM;
+  const ratioX = (px - 20) / cwMm;
+  const ratioY = (py - 20) / chMm;
+  calibDraftPxPerMm = clamp(Math.max(ratioX, ratioY), MIN_PX_MM, MAX_PX_MM);
+  tickOnStep('calib', Math.round(calibDraftPxPerMm * 10), Math.round(calibDraftPxPerMm * 10) % 5 === 0);
+  renderCalib();
+}, () => false);
+
+// ---------- Wire Buttons & Controls ----------
+el('version').textContent = RELEASE;
+buildStaticChips();
+
+for (const m of MODES) {
+  el(MODE_BUTTONS[m]).onclick = () => switchMode(m);
+}
+el('openCalib').onclick = () => switchMode('calib');
+el('bannerCalib').onclick = () => switchMode('calib');
+
+// Ruler controls
+el('unitMetric').onclick = () => { state.unit = 'metric'; el('prefUnit').value = 'metric'; playTick(true); persistState(); renderRuler(); };
+el('unitImperial').onclick = () => { state.unit = 'imperial'; el('prefUnit').value = 'imperial'; playTick(true); persistState(); renderRuler(); };
+el('edgeOffsetBtn').onclick = () => { state.edgeFlush = !state.edgeFlush; playTick(true); persistState(); renderRuler(); };
+el('rulerMinus').onclick = () => {
+  if (frozen.ruler) return;
+  const step = state.unit === 'metric' ? 0.5 : (25.4 / 32);
+  state.rulerMm = clamp(state.rulerMm - step, 0, rulerMetrics().maxMm);
+  playTick(false); persistState(); renderRuler();
+};
+el('rulerPlus').onclick = () => {
+  if (frozen.ruler) return;
+  const step = state.unit === 'metric' ? 0.5 : (25.4 / 32);
+  state.rulerMm = clamp(state.rulerMm + step, 0, rulerMetrics().maxMm);
+  playTick(false); persistState(); renderRuler();
+};
+el('rulerZero').onclick = () => {
+  if (frozen.ruler) return;
+  state.rulerMm = 0; playTick(true); persistState(); renderRuler();
+};
+el('rulerFreeze').onclick = () => { frozen.ruler = !frozen.ruler; playTick(true); renderRuler(); };
+el('soundToggle').onclick = () => {
+  state.sound = !state.sound;
+  el('prefSound').checked = state.sound;
+  if (state.sound) ensureAudio();
+  playTick(true);
+  persistState();
+  renderRuler();
+};
+
+// Ring controls
+el('ringSlider').oninput = () => {
+  if (frozen.ring) return;
+  state.ringMm = clamp(Number(el('ringSlider').value), 12.5, 23.5);
+  tickOnStep('ring', Math.round(state.ringMm * 2), false);
+  persistState(); renderRing();
+};
+el('ringMinus').onclick = () => { if (frozen.ring) return; state.ringMm = clamp(state.ringMm - 0.1, 12.5, 23.5); playTick(false); persistState(); renderRing(); };
+el('ringPlus').onclick = () => { if (frozen.ring) return; state.ringMm = clamp(state.ringMm + 0.1, 12.5, 23.5); playTick(false); persistState(); renderRing(); };
+el('ringFreeze').onclick = () => { frozen.ring = !frozen.ring; playTick(true); renderRing(); };
+
+// Screw controls
+el('pitchCoarse').onclick = () => { state.pitchType = 'coarse'; playTick(true); persistState(); renderScrew(); };
+el('pitchFine').onclick = () => { state.pitchType = 'fine'; playTick(true); persistState(); renderScrew(); };
+
+// Battery controls
+el('batteryOrient').onclick = () => { state.batteryVert = !state.batteryVert; playTick(true); persistState(); renderBattery(); };
+
+// Watch controls
+el('watchSlider').oninput = () => {
+  if (frozen.watch) return;
+  state.watchMm = clamp(Number(el('watchSlider').value), 24, 50);
+  tickOnStep('watch', Math.round(state.watchMm), false);
+  persistState(); renderWatch();
+};
+el('watchMinus').onclick = () => { if (frozen.watch) return; state.watchMm = clamp(state.watchMm - 0.5, 24, 50); playTick(false); persistState(); renderWatch(); };
+el('watchPlus').onclick = () => { if (frozen.watch) return; state.watchMm = clamp(state.watchMm + 0.5, 24, 50); playTick(false); persistState(); renderWatch(); };
+el('watchFreeze').onclick = () => { frozen.watch = !frozen.watch; playTick(true); renderWatch(); };
+
+// Calibration controls
+el('calibOrient').onclick = () => { state.calibVert = !state.calibVert; playTick(true); renderCalib(); };
+el('calibSlider').oninput = () => {
+  calibDraftPxPerMm = clamp(Number(el('calibSlider').value), MIN_PX_MM, MAX_PX_MM);
+  tickOnStep('calib', Math.round(calibDraftPxPerMm * 10), false);
+  renderCalib();
+};
+el('calibMinus').onclick = () => { calibDraftPxPerMm = clamp(calibDraftPxPerMm - 0.05, MIN_PX_MM, MAX_PX_MM); playTick(false); renderCalib(); };
+el('calibPlus').onclick = () => { calibDraftPxPerMm = clamp(calibDraftPxPerMm + 0.05, MIN_PX_MM, MAX_PX_MM); playTick(false); renderCalib(); };
+el('saveCalib').onclick = () => {
+  state.pxPerMm = calibDraftPxPerMm;
+  state.calibrated = true;
+  state.calibratedAt = new Date().toISOString();
+  state.mode = 'ruler';
+  playTick(true);
+  persistState();
+  renderActiveMode();
+  showToast(t('calibSavedToast'));
+};
+el('resetCalib').onclick = () => {
+  calibDraftPxPerMm = DEFAULT_PX_PER_MM;
+  state.pxPerMm = DEFAULT_PX_PER_MM;
+  state.calibrated = false;
+  state.calibratedAt = null;
+  playTick(true);
+  persistState();
+  renderCalib();
+  updateCalibIndicators();
+  showToast(t('calibResetToast'));
+};
+
+// Help dialog, Share (R053), Preferences & Safe Reset
+const dialog = el('helpDialog');
+el('help').onclick = () => dialog.showModal();
+el('close').onclick = () => dialog.close();
+
+el('shareBtn').onclick = async () => {
+  const shareUrl = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/screen-ruler/'
+    : location.origin + location.pathname;
+  const fallback = el('shareFallbackWrap');
+  const input = el('shareFallbackInput');
+  input.value = shareUrl;
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: t('appTitle'), url: shareUrl });
+      fallback.hidden = true;
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  if (navigator.clipboard) {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      fallback.hidden = true;
+      showToast(t('shareCopied'));
+      return;
+    } catch {
+      // Fallback to visible selectable URL field.
+    }
+  }
+  fallback.hidden = false;
+  input.focus();
+  input.select();
+  showToast(t('shareFailed'));
+};
+
+el('prefSound').onchange = () => {
+  state.sound = el('prefSound').checked;
+  if (state.sound) ensureAudio();
+  persistState();
+  if (state.mode === 'ruler') renderRuler();
+};
+el('prefUnit').onchange = () => {
+  state.unit = el('prefUnit').value === 'imperial' ? 'imperial' : 'metric';
+  persistState();
+  if (state.mode === 'ruler') renderRuler();
+};
+el('resetAllBtn').onclick = () => { el('resetAllConfirm').hidden = false; };
+el('resetAllNo').onclick = () => { el('resetAllConfirm').hidden = true; };
+el('resetAllYes').onclick = () => {
+  clearSavedState();
+  Object.assign(state, DEFAULT_STATE);
+  frozen.ruler = frozen.ring = frozen.watch = false;
+  calibDraftPxPerMm = DEFAULT_PX_PER_MM;
+  choice = null;
+  el('resetAllConfirm').hidden = true;
+  translate();
+  showToast(t('resetAllToast'));
+};
+
+// Error escape banner
+el('errorReload').onclick = () => window.history.go(0);
+el('errorReset').onclick = () => {
+  clearSavedState();
+  Object.assign(state, DEFAULT_STATE);
+  frozen.ruler = frozen.ring = frozen.watch = false;
+  calibDraftPxPerMm = DEFAULT_PX_PER_MM;
+  choice = null;
+  el('errorBanner').hidden = true;
+  translate();
+  showToast(t('resetAllToast'));
+};
+
+function showErrorEscape() {
+  const banner = el('errorBanner');
+  if (banner) banner.hidden = false;
+}
+window.addEventListener('error', showErrorEscape);
+window.addEventListener('unhandledrejection', showErrorEscape);
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (dialog.open) return;
+  if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault();
+    dialog.showModal();
+    return;
+  }
+  if ((e.key === 'f' || e.key === 'F' || e.key === ' ') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (state.mode === 'ruler' || state.mode === 'ring' || state.mode === 'watch') {
+      e.preventDefault();
+      frozen[state.mode] = !frozen[state.mode];
+      playTick(true);
+      renderActiveMode();
+    }
+    return;
+  }
+  if ((e.key === 'u' || e.key === 'U') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    state.unit = state.unit === 'metric' ? 'imperial' : 'metric';
+    el('prefUnit').value = state.unit;
+    persistState();
+    if (state.mode === 'ruler') renderRuler();
+    return;
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    const dir = e.key === 'ArrowRight' ? 1 : -1;
+    const mult = e.shiftKey ? 10 : 1;
+    if (state.mode === 'ruler' && !frozen.ruler) {
+      e.preventDefault();
+      const step = state.unit === 'metric' ? 0.5 : (25.4 / 32);
+      state.rulerMm = clamp(state.rulerMm + dir * step * mult, 0, rulerMetrics().maxMm);
+      playTick(e.shiftKey); persistState(); renderRuler();
+    } else if (state.mode === 'ring' && !frozen.ring) {
+      e.preventDefault();
+      state.ringMm = clamp(state.ringMm + dir * 0.1 * mult, 12.5, 23.5);
+      playTick(false); persistState(); renderRing();
+    } else if (state.mode === 'watch' && !frozen.watch) {
+      e.preventDefault();
+      state.watchMm = clamp(state.watchMm + dir * 0.5 * mult, 24, 50);
+      playTick(false); persistState(); renderWatch();
+    } else if (state.mode === 'calib') {
+      e.preventDefault();
+      calibDraftPxPerMm = clamp(calibDraftPxPerMm + dir * 0.05 * mult, MIN_PX_MM, MAX_PX_MM);
+      playTick(false); renderCalib();
+    }
+  }
+});
+
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => renderActiveMode(), 80);
+});
+
+translate();
+</script>
+</body>
+</html>

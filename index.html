@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#ecece6">
+  <meta name="description" content="Precision on-screen ruler and real-size gauge for cm/mm, 1/16 inch fractions, ring sizes, M2–M10 screws and thread pitch, common batteries, and watch diameters. Calibrate with a standard card. Offline, zero uploads.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Screen Ruler">
+  <meta property="og:description" content="Calibrate once with a standard card (85.6 × 53.98 mm), then compare rulers, ring sizes, M2–M10 screws, batteries, and watch diameters right on screen. Offline, pure SVG, zero uploads.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Screen Ruler">
+  <title>Screen Ruler</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="app-header">
+      <div class="title-group">
+        <strong id="appTitle">Screen Ruler</strong>
+        <span class="meta-text" dir="ltr"><small id="version">v001</small><span class="meta-beta"> · Beta</span><span class="meta-author"> by TaiOne</span></span>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="openCalib" class="icon-pill" type="button" aria-label="Calibrate">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="1.6"/><line x1="7" y1="14.5" x2="11" y2="14.5" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span class="calib-dot" id="calibDot" aria-hidden="true"></span>
+        </button>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span data-text="errorNotice">Unexpected display error occurred.</span>
+      <div class="error-actions">
+        <button id="errorReload" type="button" data-text="reloadApp">Reload</button>
+        <button id="errorReset" type="button" data-text="resetSettings">Reset settings</button>
+      </div>
+    </div>
+
+    <div id="calibBanner" class="calib-banner" role="status">
+      <span data-text="calibNotice">Uncalibrated (default 96 DPI). Match a standard card for exact size.</span>
+      <button id="bannerCalib" class="primary-chip" type="button" data-text="calibCta">Calibrate card</button>
+    </div>
+
+    <nav class="mode-bar" aria-label="Tools" data-aria-text="modeNavLabel">
+      <button id="modeRuler" class="mode-btn is-active" type="button" data-mode="ruler" aria-pressed="true">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6.5 7v4M10 7v2.8M13.5 7v4M17 7v2.8" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span data-text="modeRuler">Ruler</span>
+      </button>
+      <button id="modeRing" class="mode-btn" type="button" data-mode="ring" aria-pressed="false">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.2" r="6.8" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="13.2" r="3.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 1.8"/><path d="M9.5 6.4L12 3.8l2.5 2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span data-text="modeRing">Ring</span>
+      </button>
+      <button id="modeScrew" class="mode-btn" type="button" data-mode="screw" aria-pressed="false">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 8v11.5a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V8M9 11.5l6-1.4M9 14.8l6-1.4M9 18l6-1.4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span data-text="modeScrew">Screw</span>
+      </button>
+      <button id="modeBattery" class="mode-btn" type="button" data-mode="battery" aria-pressed="false">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="15" height="9" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="18.5" y="10" width="2.2" height="4" rx="0.6" fill="currentColor"/><path d="M8.5 12h4M10.5 10v4" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span data-text="modeBattery">Battery</span>
+      </button>
+      <button id="modeWatch" class="mode-btn" type="button" data-mode="watch" aria-pressed="false">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 6.5V3.5h5.6v3M9.2 17.5v3h5.6v-3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 9v3.2l2.1 1.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span data-text="modeWatch">Watch</span>
+      </button>
+      <button id="modeCalib" class="mode-btn" type="button" data-mode="calib" aria-pressed="false">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 14.5l9-5M7.5 9.5h2M14.5 14.5h2" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span data-text="modeCalib">Calibrate</span>
+      </button>
+    </nav>
+
+    <section id="panelRuler" class="tool-panel" aria-labelledby="modeRuler">
+      <div class="subbar">
+        <div class="segmented" role="group" aria-label="Units" data-aria-text="unitGroupLabel">
+          <button id="unitMetric" class="seg-btn is-active" type="button" aria-pressed="true" dir="ltr">cm / mm</button>
+          <button id="unitImperial" class="seg-btn" type="button" aria-pressed="false" dir="ltr">in (1/16")</button>
+        </div>
+        <button id="edgeOffsetBtn" class="chip-btn" type="button" aria-pressed="false" data-text="edgeInsetBtn">Inset zero</button>
+      </div>
+
+      <div class="readout-card" dir="ltr">
+        <output id="rulerPrimary" class="readout-primary">25.0 mm</output>
+        <div class="readout-subs">
+          <span id="rulerSecondary">2.50 cm</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span id="rulerTertiary">1" (0.984 in)</span>
+        </div>
+        <span id="rulerFrozenTag" class="frozen-pill" data-text="frozenState" hidden>Locked</span>
+      </div>
+
+      <div id="rulerStage" class="steel-stage ruler-stage" dir="ltr">
+        <svg id="rulerSvg" class="ruler-svg" role="img" aria-label="Precision ruler"></svg>
+        <p class="stage-hint" data-text="rulerHint">Drag anywhere on the blade to move the hairline cursor. Align object flush with the 0 line.</p>
+      </div>
+
+      <div class="control-deck" dir="ltr">
+        <button id="soundToggle" class="deck-icon-btn is-on" type="button" aria-pressed="true" aria-label="Ratchet sound">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5v5h3.5L13 18V6L8.5 9.5H5z" fill="none" stroke="currentColor" stroke-width="1.7"/><path id="soundWave" d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <button id="rulerMinus" class="nudge-btn" type="button" aria-label="Decrease">−</button>
+        <button id="rulerFreeze" class="freeze-btn" type="button" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="10.5" width="12" height="9" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+          <span id="rulerFreezeLabel" data-text="freeze">Freeze</span>
+        </button>
+        <button id="rulerPlus" class="nudge-btn" type="button" aria-label="Increase">+</button>
+        <button id="rulerZero" class="deck-text-btn" type="button" data-text="zeroBtn">0</button>
+      </div>
+    </section>
+
+    <section id="panelRing" class="tool-panel" aria-labelledby="modeRing" hidden>
+      <div class="readout-grid" dir="ltr">
+        <div class="kv-cell"><span class="kv-label" data-text="lblInnerDia">ID</span><output id="ringDia" class="kv-val">16.55 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblCircum">Circ.</span><output id="ringCirc" class="kv-val">52.0 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblTWJP">TW / JP</span><output id="ringTW" class="kv-val">#11</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblUS">US / CA</span><output id="ringUS" class="kv-val">6.0</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblEU">EU / ISO</span><output id="ringEU" class="kv-val">52</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblUK">UK / AU</span><output id="ringUK" class="kv-val">L 1/2</output></div>
+      </div>
+
+      <div id="ringStage" class="steel-stage gauge-stage" dir="ltr">
+        <svg id="ringSvg" class="gauge-svg" role="img" aria-label="Ring size gauge"></svg>
+        <p class="stage-hint" data-text="ringHint">Place ring flat and match the hairline circle to its inner edge.</p>
+      </div>
+
+      <div class="slider-row" dir="ltr">
+        <label class="sr-only" for="ringSlider" data-text="ringSliderLabel">Ring diameter</label>
+        <input id="ringSlider" class="precision-slider" type="range" min="12.5" max="23.5" step="0.05" value="16.55">
+      </div>
+
+      <div class="control-deck" dir="ltr">
+        <button id="ringMinus" class="nudge-btn" type="button" aria-label="Smaller ring size">−</button>
+        <button id="ringFreeze" class="freeze-btn" type="button" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="10.5" width="12" height="9" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+          <span id="ringFreezeLabel" data-text="freeze">Freeze</span>
+        </button>
+        <button id="ringPlus" class="nudge-btn" type="button" aria-label="Larger ring size">+</button>
+      </div>
+    </section>
+
+    <section id="panelScrew" class="tool-panel" aria-labelledby="modeScrew" hidden>
+      <div class="subbar screw-subbar">
+        <div id="screwChips" class="chip-strip" dir="ltr"></div>
+        <div class="segmented" role="group" aria-label="Thread pitch" data-aria-text="pitchGroupLabel">
+          <button id="pitchCoarse" class="seg-btn is-active" type="button" aria-pressed="true" data-text="pitchCoarse">Coarse</button>
+          <button id="pitchFine" class="seg-btn" type="button" aria-pressed="false" data-text="pitchFine">Fine</button>
+        </div>
+      </div>
+
+      <div class="readout-grid screw-grid" dir="ltr">
+        <div class="kv-cell"><span class="kv-label" data-text="lblMetric">Size</span><output id="screwTitle" class="kv-val">M4</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblOuterDia">Major Ø</span><output id="screwDia" class="kv-val">4.0 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblPitch">Pitch P</span><output id="screwPitch" class="kv-val">0.70 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblSpan10">10P span</span><output id="screwSpan10" class="kv-val">7.0 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblHex">Wrench s</span><output id="screwHex" class="kv-val">7 mm</output></div>
+      </div>
+
+      <div class="steel-stage screw-stage" dir="ltr">
+        <svg id="screwSvg" class="screw-svg" role="img" aria-label="Metric screw diameter and thread pitch comparator"></svg>
+        <p class="stage-hint" data-text="screwHint">Check shank diameter in the slots above, then lay threads along the 60° sawtooth comb below.</p>
+      </div>
+    </section>
+
+    <section id="panelBattery" class="tool-panel" aria-labelledby="modeBattery" hidden>
+      <div class="subbar">
+        <div id="batteryChips" class="chip-strip" dir="ltr"></div>
+        <button id="batteryOrient" class="chip-btn" type="button" aria-pressed="false" data-text="rotateBtn">Rotate</button>
+      </div>
+
+      <div class="readout-grid battery-grid" dir="ltr">
+        <div class="kv-cell"><span class="kv-label" data-text="lblCell">Type</span><output id="batName" class="kv-val">AA (LR6)</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblDims">Size</span><output id="batDims" class="kv-val">Ø14.5 × 50.5 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblVolt">Nominal</span><output id="batVolt" class="kv-val">1.5 V</output></div>
+        <div class="kv-cell kv-wide"><span class="kv-label" data-text="lblNotes">Notes</span><output id="batNotes" class="kv-val">Standard cylindrical cell</output></div>
+      </div>
+
+      <div class="steel-stage battery-stage" dir="ltr">
+        <svg id="batterySvg" class="battery-svg" role="img" aria-label="Battery real-size outline"></svg>
+        <p class="stage-hint" data-text="batteryHint">Lay the battery directly inside the dashed outline. Coin cells also show side-edge thickness below.</p>
+      </div>
+    </section>
+
+    <section id="panelWatch" class="tool-panel" aria-labelledby="modeWatch" hidden>
+      <div id="watchChips" class="chip-strip" dir="ltr"></div>
+
+      <div class="readout-grid watch-grid" dir="ltr">
+        <div class="kv-cell"><span class="kv-label" data-text="lblCaseDia">Case Ø</span><output id="watchDia" class="kv-val">40.0 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblLug">Est. lug-to-lug</span><output id="watchLug" class="kv-val">47.2 mm</output></div>
+        <div class="kv-cell"><span class="kv-label" data-text="lblStrap">Strap guide</span><output id="watchStrap" class="kv-val">20 mm</output></div>
+      </div>
+
+      <div id="watchStage" class="steel-stage gauge-stage" dir="ltr">
+        <svg id="watchSvg" class="gauge-svg" role="img" aria-label="Watch case diameter comparator"></svg>
+        <p class="stage-hint" data-text="watchHint">Compare watch case diameter excluding the crown. Lower ticks check lug/strap width (16–24 mm).</p>
+      </div>
+
+      <div class="slider-row" dir="ltr">
+        <label class="sr-only" for="watchSlider" data-text="watchSliderLabel">Watch diameter</label>
+        <input id="watchSlider" class="precision-slider" type="range" min="24" max="50" step="0.5" value="40">
+      </div>
+
+      <div class="control-deck" dir="ltr">
+        <button id="watchMinus" class="nudge-btn" type="button" aria-label="Smaller watch diameter">−</button>
+        <button id="watchFreeze" class="freeze-btn" type="button" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="10.5" width="12" height="9" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+          <span id="watchFreezeLabel" data-text="freeze">Freeze</span>
+        </button>
+        <button id="watchPlus" class="nudge-btn" type="button" aria-label="Larger watch diameter">+</button>
+      </div>
+    </section>
+
+    <section id="panelCalib" class="tool-panel" aria-labelledby="modeCalib" hidden>
+      <div class="subbar">
+        <div class="readout-inline" dir="ltr">
+          <strong id="calibRatio">3.78 px/mm</strong>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span id="calibPpi">96.0 PPI</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span id="calibStatus" class="calib-status">Default</span>
+        </div>
+        <button id="calibOrient" class="chip-btn" type="button" aria-pressed="false" data-text="rotateCard">Rotate card</button>
+      </div>
+
+      <div id="calibStage" class="steel-stage calib-stage" dir="ltr">
+        <svg id="calibSvg" class="calib-svg" role="img" aria-label="ISO ID-1 credit card calibration outline"></svg>
+        <p class="stage-hint" data-text="calibHint">Place a standard credit/transit card (85.60 × 53.98 mm) against the glass and match the corner handle. Keep browser zoom at 100%.</p>
+      </div>
+
+      <div class="slider-row" dir="ltr">
+        <label class="sr-only" for="calibSlider" data-text="calibSliderLabel">Pixels per millimeter</label>
+        <input id="calibSlider" class="precision-slider" type="range" min="1.8" max="10.0" step="0.01" value="3.78">
+      </div>
+
+      <div class="control-deck calib-deck" dir="ltr">
+        <button id="calibMinus" class="nudge-btn" type="button" aria-label="Shrink calibration card">−</button>
+        <button id="saveCalib" class="primary-action" type="button" data-text="saveCalib">Save calibration</button>
+        <button id="calibPlus" class="nudge-btn" type="button" aria-label="Expand calibration card">+</button>
+        <button id="resetCalib" class="deck-text-btn" type="button" data-text="resetDpi">96 DPI</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="share-top">
+      <button id="shareBtn" class="share-btn" type="button" data-text="shareTool">Share this tool</button>
+      <div id="shareFallbackWrap" class="share-fallback" hidden>
+        <input id="shareFallbackInput" type="text" readonly aria-label="Share URL">
+      </div>
+    </div>
+
+    <div class="prefs-box">
+      <h3 data-text="prefsTitle">Preferences</h3>
+      <label class="pref-row">
+        <span data-text="prefSoundLabel">Ratchet click sound</span>
+        <input id="prefSound" type="checkbox" checked>
+      </label>
+      <label class="pref-row">
+        <span data-text="prefUnitLabel">Default unit</span>
+        <select id="prefUnit">
+          <option value="metric">cm / mm</option>
+          <option value="imperial">in (1/16")</option>
+        </select>
+      </label>
+      <div class="pref-reset-row">
+        <button id="resetAllBtn" class="deck-text-btn" type="button" data-text="resetAllBtn">Reset calibration &amp; prefs</button>
+        <div id="resetAllConfirm" class="confirm-inline" hidden>
+          <span data-text="resetConfirmAsk">Clear saved data?</span>
+          <button id="resetAllYes" class="danger-chip" type="button" data-text="confirmYes">Clear</button>
+          <button id="resetAllNo" class="chip-btn" type="button" data-text="confirmNo">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-copy">
+      <p data-text="helpCalib"></p>
+      <p data-text="helpMeasure"></p>
+      <p data-text="helpKeys"></p>
+      <p data-text="helpPrivacy"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="screen-ruler.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      <a id="moreApps" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
+</body>
+</html>
