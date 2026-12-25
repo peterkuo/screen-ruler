@@ -47,4 +47,5 @@
 
 ## 📥 第四層：近期討論收件區（待壓縮）
 
-- `2026-12-25`｜首版 `v001 · Beta` 實作、靜態／無頭驗證與發布佇列流程啟動。
+- `2026-12-25`｜首版 `v001 · Beta` 本機實作完成並全項驗收通過（`verify.mjs` 19/19、`stability-lint --strict` 0 error / 0 warn、`stability-smoke` 5/5、Edge CDP 6 模式互動＋RTL/LTR＋`file://` 離線單檔＋桌機／手機截圖確認），初始提交 `526b7903cb7db92ac4753a5d1f6970f12b772b01`。
+- `2026-12-25`｜建倉受 `gh-throttle.mjs` 全域冷卻阻擋（`antigravity-flip-score` 觸發 `GitHub secondary rate limit: createRepository`，至 `2026-12-25T07:52:24.046Z`／台灣時間 15:52:24）；已依規釋鎖並登記 `blocked_ratelimit`，待冷卻結束後續跑建倉、Pages 啟用與 `directory-queue.mjs enqueue`。

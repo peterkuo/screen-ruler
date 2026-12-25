@@ -35,10 +35,26 @@ node tools/publish-app.mjs screen-ruler --publish --queue
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 儲存庫：`https://github.com/peterkuo/screen-ruler`（public，`main` 分支）
-- Pages 來源：`main` 分支根目錄（`/`）
-- 正式網址：`https://peterkuo.github.io/screen-ruler/`
-- 版本：`v001 · Beta`（待下方發布步驟執行後回填提交雜湊與 Pages 狀態）
+- 儲存庫：`https://github.com/peterkuo/screen-ruler`（public，`main` 分支）— **尚未建立**（受全域 `gh-throttle.mjs` 冷卻閘道阻擋，詳見下方）
+- Pages 來源：預定 `main` 分支根目錄（`/`）
+- 正式網址：預定 `https://peterkuo.github.io/screen-ruler/`
+- 版本：`v001 · Beta`（本機 `main` 初始提交 `526b7903cb7db92ac4753a5d1f6970f12b772b01`，本檔更新為後續 doc commit）
+- **建倉阻礙（2026-12-25 15:24 +08:00）**：執行 `node tools/gh-throttle.mjs acquire --wait 90 --owner antigravity-screen-ruler` 回傳 `blockedBy: "cooldown"`，原因為 `antigravity-flip-score` 觸發 `GitHub secondary rate limit: createRepository`，冷卻結束時間 **`2026-12-25T07:52:24.046Z`（台灣時間 15:52:24）**。本輪遵守節流規範，未強行建倉，已釋放鎖並在 `session-status.mjs` 標記 `blocked_ratelimit`。
+
+## 冷卻解除後續跑指令
+```powershell
+# 確認超過 2026-12-25T07:52:24.046Z 後：
+node C:\projects\webApp\webapp-kit\tools\lock.mjs acquire screen-ruler <convId> "建倉發布 screen-ruler v001 Beta" 30
+node C:\projects\webApp\webapp-kit\tools\gh-throttle.mjs acquire --wait 90 --owner antigravity-screen-ruler
+gh repo create peterkuo/screen-ruler --public --description "Calibrate once with a standard card (85.6x53.98 mm), then compare cm/mm, 1/16 inch, ring sizes, M2-M10 screws and pitch, batteries, and watch diameters right on screen. Offline SVG, zero uploads." --homepage "https://peterkuo.github.io/screen-ruler/"
+Set-Location C:\projects\webApp\screen-ruler
+git remote add origin https://github.com/peterkuo/screen-ruler.git
+git push -u origin main
+gh api -X POST repos/peterkuo/screen-ruler/pages -f "source[branch]=main" -f "source[path]=/"
+# 確認 Pages 上線 (index.html / version.js / offline.html HTTP 200) 後投遞公開目錄佇列：
+node C:\projects\webApp\webapp-kit\tools\directory-queue.mjs enqueue screen-ruler --version v001 --sha $(git rev-parse HEAD) --url https://peterkuo.github.io/screen-ruler/
+# 最後釋放鎖並更新 session-status.mjs set <convId> done screen-ruler "v001 Beta 已發布並排入公開目錄"
+```
 
 ## 統計、公開目錄與 Local 清單狀態
 - GoatCounter：固定路徑 `/screen-ruler/`、標題 `screen-ruler`，僅在正式站頂層連線可見時送出一次（未經後台人工登入確認入帳前不宣稱後台已收到）。
