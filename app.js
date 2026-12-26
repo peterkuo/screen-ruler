@@ -48,9 +48,10 @@ const UK_SIZES = [
 ];
 
 const MODES = ['ruler', 'ring', 'screw', 'battery', 'watch', 'calib'];
+const TOOL_MODES = ['ruler', 'ring', 'screw', 'battery', 'watch'];
 const MODE_BUTTONS = {
   ruler: 'modeRuler', ring: 'modeRing', screw: 'modeScrew',
-  battery: 'modeBattery', watch: 'modeWatch', calib: 'modeCalib'
+  battery: 'modeBattery', watch: 'modeWatch', calib: 'openCalib'
 };
 const MODE_PANELS = {
   ruler: 'panelRuler', ring: 'panelRing', screw: 'panelScrew',
@@ -119,7 +120,7 @@ function loadSavedState() {
     batteryId: BATTERIES.some(b => b.id === parsed.batteryId) ? parsed.batteryId : 'AA',
     batteryVert: parsed.batteryVert === true,
     watchMm: Number.isFinite(watch) ? clamp(watch, 24, 50) : 40.0,
-    calibVert: parsed.calibVert === true
+    calibVert: typeof parsed.calibVert === 'boolean' ? parsed.calibVert : (window.innerWidth < 520)
   };
 }
 
@@ -168,8 +169,14 @@ function createSvg(tag, attrs = {}, text = null) {
 
 // ---------- State & Language ----------
 const state = loadSavedState();
+if (!state.calibrated && window.innerWidth < 520) {
+  state.calibVert = true;
+}
 const frozen = { ruler: false, ring: false, watch: false };
 let calibDraftPxPerMm = state.pxPerMm;
+let calibOrientTouched = false;
+let lastToolMode = TOOL_MODES.includes(state.mode) ? state.mode : 'ruler';
+let rulerTareMm = 0;
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try {
   choice ||= matchLanguage(localStorage.getItem(LANG_STORAGE_KEY));
@@ -261,14 +268,15 @@ function gcd(a, b) {
 }
 
 function formatInchFraction16(mm) {
-  const inches = mm / 25.4;
+  const sign = mm < 0 ? '−' : '';
+  const inches = Math.abs(mm) / 25.4;
   const total16 = Math.round(inches * 16);
   const whole = Math.floor(total16 / 16);
   const rem = total16 % 16;
-  if (rem === 0) return whole + '"';
+  if (rem === 0) return sign + whole + '"';
   const d = gcd(rem, 16);
   const frac = (rem / d) + '/' + (16 / d);
-  return (whole > 0 ? whole + ' ' : '') + frac + '"';
+  return sign + (whole > 0 ? whole + ' ' : '') + frac + '"';
 }
 
 function ringLookup(diaMm) {
@@ -319,8 +327,21 @@ function showToast(text) {
   const toast = el('toast');
   toast.textContent = text;
   toast.hidden = false;
+  if (typeof toast.showPopover === 'function') {
+    try {
+      if (toast.matches(':popover-open')) toast.hidePopover();
+      toast.showPopover();
+    } catch {}
+  }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.hidden = true; }, 1800);
+  toastTimer = setTimeout(() => {
+    if (typeof toast.hidePopover === 'function') {
+      try {
+        if (toast.matches(':popover-open')) toast.hidePopover();
+      } catch {}
+    }
+    toast.hidden = true;
+  }, 1800);
 }
 
 // ---------- Dynamic Chips Setup ----------
@@ -401,11 +422,15 @@ function renderRuler() {
 
   const px = state.pxPerMm;
   const cursorX = zeroX + state.rulerMm * px;
+  const hasTare = rulerTareMm > 0;
+  const originX = hasTare ? zeroX + rulerTareMm * px : zeroX;
 
-  // Shaded span fill from 0 to cursor for instant visual comparison
-  if (cursorX > zeroX) {
+  // Shaded span fill from origin (0 or Tare) to cursor for instant visual comparison
+  const spanLeft = Math.min(originX, cursorX);
+  const spanW = Math.abs(cursorX - originX);
+  if (spanW > 0) {
     svg.append(createSvg('rect', {
-      x: zeroX, y: 0, width: Math.max(0, cursorX - zeroX), height: height - 30,
+      x: spanLeft, y: 0, width: spanW, height: height - 30,
       fill: 'rgba(180, 76, 46, 0.08)'
     }));
   }
@@ -415,6 +440,14 @@ function renderRuler() {
     x1: zeroX, y1: 0, x2: zeroX, y2: height - 30,
     stroke: '#1e2421', 'stroke-width': 2
   }));
+
+  // Relative tare reference line when active
+  if (hasTare) {
+    svg.append(createSvg('line', {
+      x1: originX, y1: 0, x2: originX, y2: height - 30,
+      stroke: '#1e2421', 'stroke-width': 1.6, 'stroke-dasharray': '4 3'
+    }));
+  }
 
   // Top precision etched scale
   if (state.unit === 'metric') {
@@ -503,26 +536,29 @@ function renderRuler() {
 
   // Span dimension arrow in lower band
   const dimY = 122;
-  if (cursorX - zeroX > 18) {
+  if (spanW > 18) {
+    const dimRight = spanLeft + spanW;
     svg.append(createSvg('line', {
-      x1: zeroX, y1: dimY, x2: cursorX, y2: dimY,
+      x1: spanLeft, y1: dimY, x2: dimRight, y2: dimY,
       stroke: '#b44c2e', 'stroke-width': 1.5
     }));
     svg.append(createSvg('path', {
-      d: `M ${zeroX + 6} ${dimY - 4} L ${zeroX} ${dimY} L ${zeroX + 6} ${dimY + 4}`,
+      d: `M ${spanLeft + 6} ${dimY - 4} L ${spanLeft} ${dimY} L ${spanLeft + 6} ${dimY + 4}`,
       fill: 'none', stroke: '#b44c2e', 'stroke-width': 1.5
     }));
     svg.append(createSvg('path', {
-      d: `M ${cursorX - 6} ${dimY - 4} L ${cursorX} ${dimY} L ${cursorX - 6} ${dimY + 4}`,
+      d: `M ${dimRight - 6} ${dimY - 4} L ${dimRight} ${dimY} L ${dimRight - 6} ${dimY + 4}`,
       fill: 'none', stroke: '#b44c2e', 'stroke-width': 1.5
     }));
   }
 
   // Subtle etched center watermark reading inside span or next to cursor
+  const deltaMm = hasTare ? state.rulerMm - rulerTareMm : state.rulerMm;
+  const deltaPrefix = hasTare ? 'Δ ' : '';
   const spanLabel = state.unit === 'metric'
-    ? state.rulerMm.toFixed(1) + ' mm'
-    : formatInchFraction16(state.rulerMm);
-  const labelSideRight = cursorX < width - 92;
+    ? deltaPrefix + deltaMm.toFixed(1) + ' mm'
+    : deltaPrefix + formatInchFraction16(deltaMm);
+  const labelSideRight = cursorX < width - 96;
   svg.append(createSvg('text', {
     x: labelSideRight ? cursorX + 10 : cursorX - 10,
     y: 102,
@@ -564,18 +600,25 @@ function renderRuler() {
   }
 
   // Update readouts
-  const mm = state.rulerMm;
+  const mm = deltaMm;
   const cm = mm / 10;
   const inches = mm / 25.4;
   if (state.unit === 'metric') {
-    el('rulerPrimary').textContent = mm.toFixed(1) + ' mm';
+    el('rulerPrimary').textContent = (hasTare ? 'Δ ' : '') + mm.toFixed(1) + ' mm';
     el('rulerSecondary').textContent = cm.toFixed(2) + ' cm';
-    el('rulerTertiary').textContent = `${formatInchFraction16(mm)} (${inches.toFixed(3)} in)`;
+    el('rulerTertiary').textContent = hasTare
+      ? `0→${state.rulerMm.toFixed(1)} mm`
+      : `${formatInchFraction16(mm)} (${inches.toFixed(3)} in)`;
   } else {
-    el('rulerPrimary').textContent = formatInchFraction16(mm);
+    el('rulerPrimary').textContent = (hasTare ? 'Δ ' : '') + formatInchFraction16(mm);
     el('rulerSecondary').textContent = inches.toFixed(3) + ' in';
-    el('rulerTertiary').textContent = `${mm.toFixed(1)} mm (${cm.toFixed(2)} cm)`;
+    el('rulerTertiary').textContent = hasTare
+      ? `0→${formatInchFraction16(state.rulerMm)}`
+      : `${mm.toFixed(1)} mm (${cm.toFixed(2)} cm)`;
   }
+
+  el('rulerZero').classList.toggle('is-active', hasTare);
+  el('rulerZero').setAttribute('aria-pressed', String(hasTare));
 
   el('unitMetric').classList.toggle('is-active', state.unit === 'metric');
   el('unitMetric').setAttribute('aria-pressed', String(state.unit === 'metric'));
@@ -603,7 +646,9 @@ function renderRing() {
   const svg = el('ringSvg');
   const width = Math.max(300, Math.round(svg.parentElement?.clientWidth || 640));
   const rPx = (state.ringMm * state.pxPerMm) / 2;
-  const height = Math.max(260, Math.ceil(rPx * 2 + 90));
+  // Lock stage height to max ring diameter (23.5 mm) so slider & buttons never shift while dragging.
+  const maxDiaPx = 23.5 * state.pxPerMm;
+  const height = Math.max(260, Math.ceil(maxDiaPx + 90));
   const cx = width / 2;
   const cy = height / 2;
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
@@ -655,60 +700,85 @@ function renderScrew() {
   const px = state.pxPerMm;
   const svg = el('screwSvg');
   const width = Math.max(320, Math.round(svg.parentElement?.clientWidth || 640));
-  const height = 304;
+  // Top section: M2–M10 diameter slot & circle gallery (auto-wraps to 2 rows on high-DPI narrow screens)
+  const totalSlotsW = SCREWS.reduce((acc, s) => acc + s.d * px, 0);
+  const twoRows = totalSlotsW + 8 * (SCREWS.length - 1) > width - 24;
+  const rows = twoRows ? [SCREWS.slice(0, 5), SCREWS.slice(5)] : [SCREWS];
+  const rowStep = 132;
+  const dividerY = twoRows ? 316 : 186;
+  const combY = dividerY + 40;
+  const height = combY + 80;
+
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
   svg.setAttribute('width', String(width));
   svg.setAttribute('height', String(height));
   svg.setAttribute('aria-label', t('screwAria'));
   svg.replaceChildren();
 
-  // Top section: M2–M10 diameter slot & circle gallery
   svg.append(createSvg('text', {
     x: 16, y: 22, fill: '#4c5550', 'font-size': 11, 'font-weight': 700,
     'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
   }, 'ISO METRIC Ø (M2 – M10)'));
 
-  const totalSlotsW = SCREWS.reduce((acc, s) => acc + s.d * px, 0);
-  const gap = Math.max(10, Math.min(28, (width - 32 - totalSlotsW) / (SCREWS.length - 1)));
-  let sx = Math.max(16, (width - (totalSlotsW + gap * (SCREWS.length - 1))) / 2);
-  const baseLine = 94;
+  rows.forEach((row, rIdx) => {
+    const rowW = row.reduce((acc, s) => acc + s.d * px, 0);
+    const gap = row.length > 1
+      ? Math.max(10, Math.min(28, (width - 32 - rowW) / (row.length - 1)))
+      : 0;
+    let sx = Math.max(16, (width - (rowW + gap * Math.max(0, row.length - 1))) / 2);
+    const baseLine = 94 + rIdx * rowStep;
 
-  for (const s of SCREWS) {
-    const dPx = s.d * px;
-    const isSel = s.id === screw.id;
-    const slotH = 50;
-    // Vertical shank slot cutout (exact physical width = d mm)
-    svg.append(createSvg('rect', {
-      x: sx, y: baseLine - slotH, width: dPx, height: slotH,
-      fill: isSel ? 'rgba(180, 76, 46, 0.22)' : 'rgba(30, 36, 33, 0.14)',
-      stroke: isSel ? '#b44c2e' : '#1e2421',
-      'stroke-width': isSel ? 1.8 : 1
-    }));
-    // Circle footprint centered below slot with generous breathing room
-    svg.append(createSvg('circle', {
-      cx: sx + dPx / 2, cy: 129, r: dPx / 2,
-      fill: isSel ? '#b44c2e' : 'rgba(30, 36, 33, 0.2)',
-      stroke: isSel ? '#923a20' : '#1e2421',
-      'stroke-width': 1
-    }));
-    svg.append(createSvg('text', {
-      x: sx + dPx / 2, y: 168, 'text-anchor': 'middle',
-      fill: isSel ? '#923a20' : '#1e2421',
-      'font-size': isSel ? 12 : 10, 'font-weight': 700,
-      'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
-    }, s.id));
-    sx += dPx + gap;
-  }
+    for (const s of row) {
+      const dPx = s.d * px;
+      const isSel = s.id === screw.id;
+      const slotH = 50;
+      const g = createSvg('g', { 'data-screw': s.id, style: 'cursor: pointer' });
+      // Invisible wider hit zone for comfortable touch selection
+      const hitW = Math.max(dPx + 10, 32);
+      g.append(createSvg('rect', {
+        x: sx + dPx / 2 - hitW / 2, y: baseLine - slotH - 4, width: hitW, height: 132,
+        fill: 'transparent'
+      }));
+      // Vertical shank slot cutout (exact physical width = d mm)
+      g.append(createSvg('rect', {
+        x: sx, y: baseLine - slotH, width: dPx, height: slotH,
+        fill: isSel ? 'rgba(180, 76, 46, 0.22)' : 'rgba(30, 36, 33, 0.14)',
+        stroke: isSel ? '#b44c2e' : '#1e2421',
+        'stroke-width': isSel ? 1.8 : 1
+      }));
+      // Circle footprint centered below slot with generous breathing room
+      g.append(createSvg('circle', {
+        cx: sx + dPx / 2, cy: baseLine + 35, r: dPx / 2,
+        fill: isSel ? '#b44c2e' : 'rgba(30, 36, 33, 0.2)',
+        stroke: isSel ? '#923a20' : '#1e2421',
+        'stroke-width': 1
+      }));
+      g.append(createSvg('text', {
+        x: sx + dPx / 2, y: baseLine + 74, 'text-anchor': 'middle',
+        fill: isSel ? '#923a20' : '#1e2421',
+        'font-size': isSel ? 12 : 10, 'font-weight': 700,
+        'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+      }, s.id));
+      g.addEventListener('click', () => {
+        if (state.screwId === s.id) return;
+        state.screwId = s.id;
+        playTick(true);
+        persistState();
+        renderScrew();
+      });
+      svg.append(g);
+      sx += dPx + gap;
+    }
+  });
 
   // Divider line
-  svg.append(createSvg('line', { x1: 16, y1: 186, x2: width - 16, y2: 186, stroke: 'rgba(30, 36, 33, 0.18)', 'stroke-width': 1 }));
+  svg.append(createSvg('line', { x1: 16, y1: dividerY, x2: width - 16, y2: dividerY, stroke: 'rgba(30, 36, 33, 0.18)', 'stroke-width': 1 }));
 
   // Lower section: True-scale ISO 60° sawtooth thread pitch comb
   const combX = 20;
   const combW = width - 40;
-  const combY = 226;
   svg.append(createSvg('text', {
-    x: combX, y: 208, fill: '#4c5550', 'font-size': 11, 'font-weight': 700,
+    x: combX, y: dividerY + 22, fill: '#4c5550', 'font-size': 11, 'font-weight': 700,
     'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
   }, `${screw.id} · P = ${pitch.toFixed(2)} mm (${t(state.pitchType === 'fine' ? 'pitchFine' : 'pitchCoarse')})`));
 
@@ -762,13 +832,15 @@ function renderBattery() {
   const px = state.pxPerMm;
   const svg = el('batterySvg');
   const width = Math.max(300, Math.round(svg.parentElement?.clientWidth || 640));
-  const cy = 132;
   const extraH = b.kind === 'coin' ? 92 : 0;
+  // Auto-rotate long cells (e.g. 18650) vertically if horizontal length exceeds stage width at high DPI.
+  const autoVert = b.kind !== 'coin' && (b.l * px > width - 32);
+  const vert = state.batteryVert || autoVert;
   let bodyH = 260;
 
-  if (b.kind === 'cyl' && state.batteryVert) {
+  if (b.kind === 'cyl' && vert) {
     bodyH = Math.max(280, Math.ceil(b.l * px + 76));
-  } else if (b.kind === 'rect' && state.batteryVert) {
+  } else if (b.kind === 'rect' && vert) {
     bodyH = Math.max(260, Math.ceil(b.l * px + 76));
   } else if (b.kind === 'cyl') {
     bodyH = Math.max(220, Math.ceil(b.d * px + 130));
@@ -788,8 +860,8 @@ function renderBattery() {
   const midY = b.kind === 'coin' ? (bodyH - extraH) / 2 : bodyH / 2;
 
   if (b.kind === 'cyl') {
-    const bw = (state.batteryVert ? b.d : b.l) * px;
-    const bh = (state.batteryVert ? b.l : b.d) * px;
+    const bw = (vert ? b.d : b.l) * px;
+    const bh = (vert ? b.l : b.d) * px;
     const x0 = cx - bw / 2;
     const y0 = midY - bh / 2;
     // Main cylinder body outline
@@ -798,7 +870,7 @@ function renderBattery() {
       fill: 'rgba(247, 246, 242, 0.55)', stroke: '#b44c2e', 'stroke-width': 2, 'stroke-dasharray': '6 4'
     }));
     // Positive terminal nib indicator
-    if (!state.batteryVert) {
+    if (!vert) {
       const nibH = Math.max(8, bh * 0.34);
       svg.append(createSvg('rect', {
         x: x0 + bw, y: midY - nibH / 2, width: 5, height: nibH, rx: 1.5, fill: '#b44c2e'
@@ -830,8 +902,8 @@ function renderBattery() {
       'font-size': 12, 'font-weight': 700, 'font-family': 'ui-monospace, monospace'
     }, `${b.name}  ·  Ø${b.d} × ${b.l} mm`));
   } else if (b.kind === 'rect') {
-    const bw = (state.batteryVert ? b.w : b.l) * px;
-    const bh = (state.batteryVert ? b.l : b.w) * px;
+    const bw = (vert ? b.w : b.l) * px;
+    const bh = (vert ? b.l : b.w) * px;
     const x0 = cx - bw / 2;
     const y0 = midY - bh / 2;
     svg.append(createSvg('rect', {
@@ -888,8 +960,8 @@ function renderBattery() {
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
   }
-  el('batteryOrient').disabled = b.kind === 'coin';
-  el('batteryOrient').setAttribute('aria-pressed', String(state.batteryVert));
+  el('batteryOrient').disabled = b.kind === 'coin' || autoVert;
+  el('batteryOrient').setAttribute('aria-pressed', String(vert));
 
   el('batName').textContent = b.name;
   el('batDims').textContent = b.kind === 'cyl'
@@ -910,7 +982,9 @@ function renderWatch() {
   const lugMm = state.watchMm * 1.18;
   const lugHalfPx = (lugMm * px) / 2;
   const strapMm = estimatedStrapWidth(state.watchMm);
-  const height = Math.max(300, Math.ceil(Math.max(rPx * 2, lugHalfPx * 2) + 128));
+  // Lock stage height to max 50 mm case + lug-to-lug so slider & buttons stay stationary while dragging.
+  const maxLugPx = 50 * 1.18 * px;
+  const height = Math.max(300, Math.ceil(maxLugPx + 128));
   const cx = width / 2;
   const cy = (height - 64) / 2;
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
@@ -993,6 +1067,9 @@ function renderWatch() {
 }
 
 // ---------- Rendering: Screen Calibration (ISO/IEC 7810 ID-1) ----------
+const CALIB_X0 = 12;
+const CALIB_Y0 = 16;
+
 function renderCalib() {
   const svg = el('calibSvg');
   const px = calibDraftPxPerMm;
@@ -1001,10 +1078,11 @@ function renderCalib() {
   const width = Math.max(300, Math.round(svg.parentElement?.clientWidth || 640));
   const cw = cwMm * px;
   const ch = chMm * px;
-  const x0 = 20;
-  const y0 = 20;
-  const svgW = Math.max(width, Math.ceil(x0 + cw + 34));
-  const svgH = Math.max(270, Math.ceil(y0 + ch + 38));
+  const x0 = CALIB_X0;
+  const y0 = CALIB_Y0;
+  // Strict 1:1 physical pixel canvas: svgW MUST equal container CSS width so CSS width:100% never scales down the card.
+  const svgW = width;
+  const svgH = Math.max(340, Math.ceil(y0 + ch + 38));
 
   svg.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
   svg.setAttribute('width', String(svgW));
@@ -1013,10 +1091,10 @@ function renderCalib() {
   svg.replaceChildren();
 
   // Registration origin corner lines
-  svg.append(createSvg('line', { x1: x0, y1: 6, x2: x0, y2: svgH - 6, stroke: '#1e2421', 'stroke-opacity': 0.2, 'stroke-dasharray': '3 3' }));
-  svg.append(createSvg('line', { x1: 6, y1: y0, x2: svgW - 6, y2: y0, stroke: '#1e2421', 'stroke-opacity': 0.2, 'stroke-dasharray': '3 3' }));
+  svg.append(createSvg('line', { x1: x0, y1: 4, x2: x0, y2: svgH - 4, stroke: '#1e2421', 'stroke-opacity': 0.22, 'stroke-dasharray': '3 3' }));
+  svg.append(createSvg('line', { x1: 4, y1: y0, x2: svgW - 4, y2: y0, stroke: '#1e2421', 'stroke-opacity': 0.22, 'stroke-dasharray': '3 3' }));
 
-  // Card outline matching standard ISO ID-1 (85.60 × 53.98 mm, r=3.18 mm)
+  // Card outline matching standard ISO ID-1 (85.60 × 53.98 mm, r=3.18 mm) at exact 1:1 CSS px
   svg.append(createSvg('rect', {
     x: x0, y: y0, width: cw, height: ch, rx: CARD_R_MM * px,
     fill: 'rgba(247, 246, 242, 0.72)', stroke: '#b44c2e', 'stroke-width': 2.2
@@ -1030,26 +1108,31 @@ function renderCalib() {
     fill: 'rgba(30, 36, 33, 0.08)', stroke: '#1e2421', 'stroke-opacity': 0.3, 'stroke-width': 1
   }));
 
-  // Dimension text inside card
+  // Dimension text inside visible card area
+  const visibleRight = Math.min(x0 + cw, svgW - 12);
+  const textCx = Math.max(x0 + 64, (x0 + visibleRight) / 2);
   svg.append(createSvg('text', {
-    x: x0 + cw / 2, y: y0 + ch / 2 - 4, 'text-anchor': 'middle', fill: '#1e2421',
+    x: textCx, y: y0 + ch / 2 - 4, 'text-anchor': 'middle', fill: '#1e2421',
     'font-size': 13, 'font-weight': 700, 'font-family': 'ui-monospace, monospace'
   }, `${cwMm.toFixed(2)} × ${chMm.toFixed(2)} mm`));
   svg.append(createSvg('text', {
-    x: x0 + cw / 2, y: y0 + ch / 2 + 15, 'text-anchor': 'middle', fill: '#4c5550',
+    x: textCx, y: y0 + ch / 2 + 15, 'text-anchor': 'middle', fill: '#4c5550',
     'font-size': 11, 'font-weight': 600, 'font-family': 'ui-monospace, monospace'
   }, 'ISO/IEC 7810 ID-1'));
 
-  // Draggable corner handle at bottom-right of card
-  const hx = x0 + cw;
+  // Draggable handle (clamped horizontally inside visible stage if card extends past right edge)
+  const clippedRight = x0 + cw > svgW - 16;
+  const hx = clippedRight ? svgW - 18 : x0 + cw;
   const hy = y0 + ch;
   svg.append(createSvg('circle', {
     id: 'calibHandle', cx: hx, cy: hy, r: 15,
     fill: '#b44c2e', stroke: '#f7f6f2', 'stroke-width': 2.5
   }));
   svg.append(createSvg('path', {
-    d: `M ${hx - 5} ${hy + 2} L ${hx + 3} ${hy - 6} M ${hx - 1} ${hy + 5} L ${hx + 5} ${hy - 1}`,
-    stroke: '#f7f6f2', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'pointer-events': 'none'
+    d: clippedRight
+      ? `M ${hx} ${hy - 5} L ${hx} ${hy + 5} M ${hx - 4} ${hy + 1} L ${hx} ${hy + 5} L ${hx + 4} ${hy + 1}`
+      : `M ${hx - 5} ${hy + 2} L ${hx + 3} ${hy - 6} M ${hx - 1} ${hy + 5} L ${hx + 5} ${hy - 1}`,
+    stroke: '#f7f6f2', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none', 'pointer-events': 'none'
   }));
 
   el('calibRatio').textContent = px.toFixed(2) + ' px/mm';
@@ -1063,7 +1146,7 @@ function renderCalib() {
 
 // ---------- Master Render ----------
 function updateCalibIndicators() {
-  el('calibBanner').hidden = state.calibrated;
+  el('openCalib').classList.toggle('is-uncalibrated', !state.calibrated);
   el('calibDot').classList.toggle('is-calibrated', state.calibrated);
 }
 
@@ -1073,8 +1156,10 @@ function renderActiveMode() {
     const active = state.mode === m;
     el(MODE_PANELS[m]).hidden = !active;
     const btn = el(MODE_BUTTONS[m]);
-    btn.classList.toggle('is-active', active);
-    btn.setAttribute('aria-pressed', String(active));
+    if (btn) {
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
   }
   if (state.mode === 'ruler') renderRuler();
   else if (state.mode === 'ring') renderRing();
@@ -1083,14 +1168,23 @@ function renderActiveMode() {
   else if (state.mode === 'watch') renderWatch();
   else if (state.mode === 'calib') {
     calibDraftPxPerMm = state.pxPerMm;
+    if (!state.calibrated && !calibOrientTouched && window.innerWidth < 520) {
+      state.calibVert = true;
+    }
     renderCalib();
   }
 }
 
 function switchMode(next) {
   if (!MODES.includes(next)) return;
+  if (TOOL_MODES.includes(next)) lastToolMode = next;
   state.mode = next;
-  if (next === 'calib') calibDraftPxPerMm = state.pxPerMm;
+  if (next === 'calib') {
+    calibDraftPxPerMm = state.pxPerMm;
+    if (!state.calibrated && !calibOrientTouched && window.innerWidth < 520) {
+      state.calibVert = true;
+    }
+  }
   playTick(true);
   persistState();
   renderActiveMode();
@@ -1125,7 +1219,6 @@ function translate() {
     else node.textContent = dict[k];
   }
   el('prefSound').checked = state.sound;
-  el('prefUnit').value = state.unit;
   renderActiveMode();
 }
 
@@ -1182,7 +1275,7 @@ setupDrag('rulerSvg', (e, svg) => {
   const rawMm = clamp((xSvg - zeroX) / state.pxPerMm, 0, maxMm);
   state.rulerMm = state.unit === 'metric'
     ? Math.round(rawMm * 2) / 2
-    : Math.round((rawMm / 25.4) * 32) / 32 * 25.4;
+    : Math.round((rawMm / 25.4) * 16) / 16 * 25.4;
   const detent = state.unit === 'metric' ? Math.floor(state.rulerMm) : Math.floor((state.rulerMm / 25.4) * 16);
   const major = state.unit === 'metric' ? detent % 5 === 0 : detent % 4 === 0;
   tickOnStep('ruler', detent, major);
@@ -1221,9 +1314,11 @@ setupDrag('calibSvg', (e, svg) => {
   const py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * vb.height;
   const cwMm = state.calibVert ? CARD_H_MM : CARD_W_MM;
   const chMm = state.calibVert ? CARD_W_MM : CARD_H_MM;
-  const ratioX = (px - 20) / cwMm;
-  const ratioY = (py - 20) / chMm;
-  calibDraftPxPerMm = clamp(Math.max(ratioX, ratioY), MIN_PX_MM, MAX_PX_MM);
+  const ratioX = (px - CALIB_X0) / cwMm;
+  const ratioY = (py - CALIB_Y0) / chMm;
+  const clippedRight = CALIB_X0 + cwMm * calibDraftPxPerMm > vb.width - 16;
+  const nextRatio = clippedRight ? ratioY : Math.max(ratioX, ratioY);
+  calibDraftPxPerMm = clamp(nextRatio, MIN_PX_MM, MAX_PX_MM);
   tickOnStep('calib', Math.round(calibDraftPxPerMm * 10), Math.round(calibDraftPxPerMm * 10) % 5 === 0);
   renderCalib();
 }, () => false);
@@ -1232,31 +1327,46 @@ setupDrag('calibSvg', (e, svg) => {
 el('version').textContent = RELEASE;
 buildStaticChips();
 
-for (const m of MODES) {
+for (const m of TOOL_MODES) {
   el(MODE_BUTTONS[m]).onclick = () => switchMode(m);
 }
-el('openCalib').onclick = () => switchMode('calib');
-el('bannerCalib').onclick = () => switchMode('calib');
+el('openCalib').onclick = () => {
+  switchMode(state.mode === 'calib' ? lastToolMode : 'calib');
+};
+
+function nudgeRuler(dir, mult = 1) {
+  const maxMm = rulerMetrics().maxMm;
+  if (state.unit === 'metric') {
+    state.rulerMm = clamp(Math.round((state.rulerMm + dir * 0.5 * mult) * 2) / 2, 0, maxMm);
+  } else {
+    const cur16 = Math.round((state.rulerMm / 25.4) * 16);
+    const nextMm = ((cur16 + dir * mult) / 16) * 25.4;
+    state.rulerMm = clamp(nextMm, 0, maxMm);
+  }
+}
 
 // Ruler controls
-el('unitMetric').onclick = () => { state.unit = 'metric'; el('prefUnit').value = 'metric'; playTick(true); persistState(); renderRuler(); };
-el('unitImperial').onclick = () => { state.unit = 'imperial'; el('prefUnit').value = 'imperial'; playTick(true); persistState(); renderRuler(); };
+el('unitMetric').onclick = () => { state.unit = 'metric'; playTick(true); persistState(); renderRuler(); };
+el('unitImperial').onclick = () => { state.unit = 'imperial'; playTick(true); persistState(); renderRuler(); };
 el('edgeOffsetBtn').onclick = () => { state.edgeFlush = !state.edgeFlush; playTick(true); persistState(); renderRuler(); };
 el('rulerMinus').onclick = () => {
   if (frozen.ruler) return;
-  const step = state.unit === 'metric' ? 0.5 : (25.4 / 32);
-  state.rulerMm = clamp(state.rulerMm - step, 0, rulerMetrics().maxMm);
+  nudgeRuler(-1);
   playTick(false); persistState(); renderRuler();
 };
 el('rulerPlus').onclick = () => {
   if (frozen.ruler) return;
-  const step = state.unit === 'metric' ? 0.5 : (25.4 / 32);
-  state.rulerMm = clamp(state.rulerMm + step, 0, rulerMetrics().maxMm);
+  nudgeRuler(1);
   playTick(false); persistState(); renderRuler();
 };
 el('rulerZero').onclick = () => {
   if (frozen.ruler) return;
-  state.rulerMm = 0; playTick(true); persistState(); renderRuler();
+  if (rulerTareMm === 0 && state.rulerMm > 0) {
+    rulerTareMm = state.rulerMm;
+  } else {
+    rulerTareMm = 0;
+  }
+  playTick(true); persistState(); renderRuler();
 };
 el('rulerFreeze').onclick = () => { frozen.ruler = !frozen.ruler; playTick(true); renderRuler(); };
 el('soundToggle').onclick = () => {
@@ -1298,7 +1408,7 @@ el('watchPlus').onclick = () => { if (frozen.watch) return; state.watchMm = clam
 el('watchFreeze').onclick = () => { frozen.watch = !frozen.watch; playTick(true); renderWatch(); };
 
 // Calibration controls
-el('calibOrient').onclick = () => { state.calibVert = !state.calibVert; playTick(true); renderCalib(); };
+el('calibOrient').onclick = () => { calibOrientTouched = true; state.calibVert = !state.calibVert; playTick(true); renderCalib(); };
 el('calibSlider').oninput = () => {
   calibDraftPxPerMm = clamp(Number(el('calibSlider').value), MIN_PX_MM, MAX_PX_MM);
   tickOnStep('calib', Math.round(calibDraftPxPerMm * 10), false);
@@ -1371,16 +1481,14 @@ el('prefSound').onchange = () => {
   persistState();
   if (state.mode === 'ruler') renderRuler();
 };
-el('prefUnit').onchange = () => {
-  state.unit = el('prefUnit').value === 'imperial' ? 'imperial' : 'metric';
-  persistState();
-  if (state.mode === 'ruler') renderRuler();
-};
 el('resetAllBtn').onclick = () => { el('resetAllConfirm').hidden = false; };
 el('resetAllNo').onclick = () => { el('resetAllConfirm').hidden = true; };
 el('resetAllYes').onclick = () => {
   clearSavedState();
   Object.assign(state, DEFAULT_STATE);
+  if (window.innerWidth < 520) state.calibVert = true;
+  calibOrientTouched = false;
+  rulerTareMm = 0;
   frozen.ruler = frozen.ring = frozen.watch = false;
   calibDraftPxPerMm = DEFAULT_PX_PER_MM;
   choice = null;
@@ -1394,6 +1502,9 @@ el('errorReload').onclick = () => window.history.go(0);
 el('errorReset').onclick = () => {
   clearSavedState();
   Object.assign(state, DEFAULT_STATE);
+  if (window.innerWidth < 520) state.calibVert = true;
+  calibOrientTouched = false;
+  rulerTareMm = 0;
   frozen.ruler = frozen.ring = frozen.watch = false;
   calibDraftPxPerMm = DEFAULT_PX_PER_MM;
   choice = null;
@@ -1429,7 +1540,6 @@ document.addEventListener('keydown', e => {
   }
   if ((e.key === 'u' || e.key === 'U') && !e.ctrlKey && !e.metaKey && !e.altKey) {
     state.unit = state.unit === 'metric' ? 'imperial' : 'metric';
-    el('prefUnit').value = state.unit;
     persistState();
     if (state.mode === 'ruler') renderRuler();
     return;
@@ -1439,8 +1549,7 @@ document.addEventListener('keydown', e => {
     const mult = e.shiftKey ? 10 : 1;
     if (state.mode === 'ruler' && !frozen.ruler) {
       e.preventDefault();
-      const step = state.unit === 'metric' ? 0.5 : (25.4 / 32);
-      state.rulerMm = clamp(state.rulerMm + dir * step * mult, 0, rulerMetrics().maxMm);
+      nudgeRuler(dir, mult);
       playTick(e.shiftKey); persistState(); renderRuler();
     } else if (state.mode === 'ring' && !frozen.ring) {
       e.preventDefault();

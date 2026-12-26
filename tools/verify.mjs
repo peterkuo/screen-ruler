@@ -368,4 +368,9 @@ test('unit conversion and ISO standard math sanity', () => {
   for (const bat of ['AA', 'AAA', 'CR2032', '18650', '9V']) {
     assert.ok(code.includes(`id: '${bat}'`), 'Missing battery ' + bat);
   }
+  // v002 regressions: strict 1:1 calib SVG width, locked Watch/Ring stage heights, and 1/16" imperial step parity.
+  assert.match(code, /const svgW = width;/);
+  assert.match(code, /const maxLugPx = 50 \* 1\.18 \* px;/);
+  assert.match(code, /const maxDiaPx = 23\.5 \* state\.pxPerMm;/);
+  assert.doesNotMatch(code, /25\.4\s*\/\s*32/);
 });

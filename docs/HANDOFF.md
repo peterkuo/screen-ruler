@@ -7,7 +7,7 @@
 - 查核日期：2026-12-25，對齊 `webapp-kit`（`AGENTS.md`、`design.md`、`languages.md`、`legal.md`、`publishing.md`、`docs/TASTE.md`）。
 - 裝置優先：全裝置可用、行動裝置優先（手機單手拇指操作、底部微調與凍結控制列 ≥ 48px、桌機支援方向鍵／Shift+方向鍵／Space／U／Ctrl+S／?）。
 - 分享按鈕（R053）：純個人即時量測工具，分享鍵置於 **「？」說明頁頂端**，維持主畫面克制。
-- 版號與署名（R042 + Beta）：`version.js` 嚴格為 `const RELEASE = 'v001';`，頁首顯示純文字不可點擊之 `v001 · Beta by TaiOne`；「？」底部與 `offline.html` 含 `https://peterkuo.github.io/webApps/` 另開分頁連結。
+- 版號與署名（R042 + Beta）：`version.js` 嚴格為 `const RELEASE = 'v002';`，頁首顯示純文字不可點擊之 `v002 · Beta by TaiOne`；「？」底部與 `offline.html` 含 `https://peterkuo.github.io/webApps/` 另開分頁連結。
 - 語言：支援完整 18 語系（`locales.js` 與 `tools/directory-names.json` 全數補齊），`ar` 介面 RTL 時物理刻度與讀數維持 `dir="ltr"`。
 - 無聲音訊（R020）：未使用任何無聲音訊防休眠；棘輪音效僅在互動跨越刻度時觸發短暫合成脈衝，`visibilitychange` 隱藏時 `suspend()`，`pagehide` 時 `close()`。
 - 多份安裝／Siri 捷徑：本工具屬單一裝置螢幕物理比對器（僅保存一份螢幕校準值），故無需多份安裝教學或 Siri 捷徑；於 `?` 提供一般加入主畫面步驟。
@@ -38,7 +38,7 @@ node tools/publish-app.mjs screen-ruler --publish --queue
 - 儲存庫：`https://github.com/peterkuo/screen-ruler`（public，`main` 分支）— **尚未建立**（受全域 `gh-throttle.mjs` 冷卻閘道阻擋，詳見下方）
 - Pages 來源：預定 `main` 分支根目錄（`/`）
 - 正式網址：預定 `https://peterkuo.github.io/screen-ruler/`
-- 版本：`v001 · Beta`（本機 `main` 初始提交 `526b7903cb7db92ac4753a5d1f6970f12b772b01`，本檔更新為後續 doc commit）
+- 版本：`v002 · Beta`（依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕：修復窄螢幕 `calibSvg` 暗中縮尺漏洞並於手機預設直卡、鎖定 Watch／Ring 舞台最大高度防滑桿逃跑、`.mode-bar` 瘦身為 5 工具單排並將校準入口整併至頁首狀態膠囊、對齊英制 `1/16"` 步進、`#rulerZero` 升級為相對歸零 Δ、高密度螢幕下 `18650` 自動直向與 `M2–M10` 自動雙排防溢出且槽口可點選、Toast 升級為 Top Layer Popover `R098`）。
 - **建倉阻礙（2026-12-25 15:24 +08:00）**：執行 `node tools/gh-throttle.mjs acquire --wait 90 --owner antigravity-screen-ruler` 回傳 `blockedBy: "cooldown"`，原因為 `antigravity-flip-score` 觸發 `GitHub secondary rate limit: createRepository`，冷卻結束時間 **`2026-12-25T07:52:24.046Z`（台灣時間 15:52:24）**。本輪遵守節流規範，未強行建倉，已釋放鎖並在 `session-status.mjs` 標記 `blocked_ratelimit`。
 
 ## 冷卻解除後續跑指令
@@ -62,11 +62,12 @@ node C:\projects\webApp\webapp-kit\tools\directory-queue.mjs enqueue screen-rule
 - Local 測試清單：依需要可於 `webapp-kit` 執行 `node tools/catalog.mjs --add screen-ruler "貼屏尺寸比對尺"`。
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：19/19 PASS（18 語系完整性與 fallback、`offline.html` 單檔與 R042 白名單、SW 隔離與手動更新、GoatCounter 隱私隔離、歷史封存防護、`preview.mjs` 放行清單、零孤兒控件、ISO 規格常數）。
-- `node ../webapp-kit/tools/stability-lint.mjs screen-ruler --strict`：PASS（0 error, 0 warn）。
-- `node ../webapp-kit/tools/stability-smoke.mjs screen-ruler`：PASS（5/5 gates：clean-load、corrupt-storage、3 viewports overflow、offline-mode、rapid-clicks）。
-- 無頭瀏覽器互動驗證（Edge Headless CDP，`verify-interactive.mjs`）：PASS（6 模式切換、尺規公英制／貼邊零點／微調／凍結鎖定、M10 細牙 1.25 mm、CR2032 厚度、信用卡校準儲存與重整保留、阿拉伯文 `dir="rtl"` 且尺規維持 `dir="ltr"`、桌機 `1280×800` 與手機 `390×844` 全模式 0 水平溢位、`?` 說明視窗／R042 連結／重設二次確認、`offline.html` `file://` 直接開啟、0 `console.error`、0 `pageerror`、0 HTTP ≥ 400）。
-- 視覺截圖抽檢：桌機 `1280×800` 尺規與螺絲模式、手機 `390×844` 尺規模式均已人工檢視，髮絲紋不鏽鋼質感、M10 槽口圓環間距與單行提示文字平衡清晰。
+- `v002` 驗證（2026-12-26）：
+  - `node tools/offline.mjs`：重建 `offline.html` 通過。
+  - `node --test tools/verify.mjs`：19/19 PASS（含 `v002` 物理 1:1 校準、鎖定舞台高度、英制 `1/16"` 步進回歸斷言）。
+  - `node ../webapp-kit/tools/stability-lint.mjs screen-ruler`：PASS（0 error, 0 warn）。
+  - `node ../webapp-kit/tools/stability-smoke.mjs screen-ruler`：PASS（5/5 gates：clean-load、corrupt-storage、3 viewports overflow、offline-mode、rapid-clicks）。
+- `v001` 既有驗證記錄：無頭瀏覽器互動驗證（Edge Headless CDP）、桌機 `1280×800` 與手機 `390×844` 截圖抽檢皆 PASS。
 - 實機待測：iPhone / Android 實體螢幕貼上信用卡與實體螺絲／戒指／電池比對之實測精度與單手握持舒適度；iOS Safari 頂端動態島安全區清晰度。
 
 ## 已知限制與下一步

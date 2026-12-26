@@ -30,12 +30,13 @@
     <header class="app-header">
       <div class="title-group">
         <strong id="appTitle">Screen Ruler</strong>
-        <span class="meta-text" dir="ltr"><small id="version">v001</small><span class="meta-beta"> · Beta</span><span class="meta-author"> by TaiOne</span></span>
+        <span class="meta-text" dir="ltr"><small id="version">v002</small><span class="meta-beta"> · Beta</span><span class="meta-author"> by TaiOne</span></span>
       </div>
       <div class="header-actions">
         <select id="language" aria-label="Language"></select>
-        <button id="openCalib" class="icon-pill" type="button" aria-label="Calibrate">
+        <button id="openCalib" class="icon-pill calib-pill is-uncalibrated" type="button" aria-label="Calibrate" aria-pressed="false">
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="1.6"/><line x1="7" y1="14.5" x2="11" y2="14.5" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span id="openCalibText" class="calib-pill-text" data-text="modeCalib">Calibrate</span>
           <span class="calib-dot" id="calibDot" aria-hidden="true"></span>
         </button>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
@@ -48,11 +49,6 @@
         <button id="errorReload" type="button" data-text="reloadApp">Reload</button>
         <button id="errorReset" type="button" data-text="resetSettings">Reset settings</button>
       </div>
-    </div>
-
-    <div id="calibBanner" class="calib-banner" role="status">
-      <span data-text="calibNotice">Uncalibrated (default 96 DPI). Match a standard card for exact size.</span>
-      <button id="bannerCalib" class="primary-chip" type="button" data-text="calibCta">Calibrate card</button>
     </div>
 
     <nav class="mode-bar" aria-label="Tools" data-aria-text="modeNavLabel">
@@ -75,10 +71,6 @@
       <button id="modeWatch" class="mode-btn" type="button" data-mode="watch" aria-pressed="false">
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 6.5V3.5h5.6v3M9.2 17.5v3h5.6v-3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 9v3.2l2.1 1.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
         <span data-text="modeWatch">Watch</span>
-      </button>
-      <button id="modeCalib" class="mode-btn" type="button" data-mode="calib" aria-pressed="false">
-        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 14.5l9-5M7.5 9.5h2M14.5 14.5h2" stroke="currentColor" stroke-width="1.6"/></svg>
-        <span data-text="modeCalib">Calibrate</span>
       </button>
     </nav>
 
@@ -221,7 +213,7 @@
       </div>
     </section>
 
-    <section id="panelCalib" class="tool-panel" aria-labelledby="modeCalib" hidden>
+    <section id="panelCalib" class="tool-panel" aria-labelledby="openCalib" hidden>
       <div class="subbar">
         <div class="readout-inline" dir="ltr">
           <strong id="calibRatio">3.78 px/mm</strong>
@@ -252,7 +244,7 @@
     </section>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden></div>
 
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog">
@@ -272,13 +264,6 @@
       <label class="pref-row">
         <span data-text="prefSoundLabel">Ratchet click sound</span>
         <input id="prefSound" type="checkbox" checked>
-      </label>
-      <label class="pref-row">
-        <span data-text="prefUnitLabel">Default unit</span>
-        <select id="prefUnit">
-          <option value="metric">cm / mm</option>
-          <option value="imperial">in (1/16")</option>
-        </select>
       </label>
       <div class="pref-reset-row">
         <button id="resetAllBtn" class="deck-text-btn" type="button" data-text="resetAllBtn">Reset calibration &amp; prefs</button>
